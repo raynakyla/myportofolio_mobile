@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/screens/experience_detail_page.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/widgets/experience_artwork.dart';
 import 'package:myportofolio_mobile/widgets/experience_card.dart';
 import 'package:myportofolio_mobile/widgets/experience_glass.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
@@ -51,26 +53,15 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
     }
   }
 
-  void _preview(Experience entry) {
-    showDialog<void>(
-      context: context,
-      animationStyle: MediaQuery.disableAnimationsOf(context)
-          ? AnimationStyle.noAnimation
-          : null,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        semanticLabel: 'Experience preview',
-        title: Text(
-          entry.title,
-          style: const TextStyle(fontFamily: 'Playfair Display'),
+  void _openDetail(String experienceId) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: '/experiences/$experienceId'),
+        builder: (_) => ExperienceDetailPage(
+          experienceId: experienceId,
+          apiClient: widget.apiClient,
         ),
-        content: Text(entry.description),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close preview'),
-          ),
-        ],
       ),
     );
   }
@@ -140,7 +131,7 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
                                   itemBuilder: (_, index) => ExperienceCard(
                                     key: ValueKey(entries[index].id),
                                     experience: entries[index],
-                                    onPreview: _preview,
+                                    onOpen: _openDetail,
                                   ),
                                   separatorBuilder: (_, _) =>
                                       const SizedBox(height: 14),

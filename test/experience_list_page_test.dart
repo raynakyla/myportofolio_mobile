@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:myportofolio_mobile/auth/auth_state.dart';
 import 'package:myportofolio_mobile/main.dart';
+import 'package:myportofolio_mobile/screens/experience_detail_page.dart';
 import 'package:myportofolio_mobile/screens/experience_list_page.dart';
 import 'package:myportofolio_mobile/screens/home_page.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
@@ -34,12 +35,20 @@ final second = {
 http.Response collection(List<Object?> data) =>
     http.Response(jsonEncode(data), 200);
 
-ApiClient client(Future<http.Response> Function() handle) {
+ApiClient client(
+  Future<http.Response> Function() handle, {
+  Map<String, String>? detail,
+  VoidCallback? onDetail,
+}) {
   final api = ApiClient(
     client: MockClient((request) {
       expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/experiences/');
       expect(request.headers.containsKey('Authorization'), isFalse);
+      if (request.url.path != '/api/v1/experiences/') {
+        expect(request.url.path, '/api/v1/experiences/${detail!['id']}/');
+        onDetail?.call();
+        return Future.value(http.Response(jsonEncode(detail), 200));
+      }
       return handle();
     }),
   );
@@ -158,10 +167,16 @@ void main() {
     (tester) async {
       final pending = Completer<http.Response>();
       var calls = 0;
-      final api = client(() {
-        calls++;
-        return pending.future;
-      });
+      var detailCalls = 0;
+      final fresh = {...second, 'title': 'Updated festival title'};
+      final api = client(
+        () {
+          calls++;
+          return pending.future;
+        },
+        detail: fresh,
+        onDetail: () => detailCalls++,
+      );
       await launch(tester, api);
       expect(find.bySemanticsLabel('Loading experiences'), findsOneWidget);
       await launch(tester, api);
@@ -204,15 +219,22 @@ void main() {
         ),
         findsOneWidget,
       );
+      final list = tester.element(find.byType(ExperienceListPage));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final offset = position.pixels;
       await tester.tap(find.text('Community festival'));
       await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(AlertDialog, first['description']!),
+        find.widgetWithText(ExperienceDetailPage, fresh['title']!),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close preview'));
+      expect(detailCalls, 1);
+      await tester.tap(find.byTooltip('Back to experiences'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.element(find.byType(ExperienceListPage)), same(list));
+      expect(position.pixels, offset);
       expect(calls, 1);
     },
   );
@@ -263,22 +285,26 @@ void main() {
       final title = 'Long portfolio title ' * 12;
       final description =
           'An extended description with additional details. ' * 18;
+      final entry = {...first, 'title': title, 'description': description};
       await launch(
         tester,
-        client(
-          () async => collection([
-            {...first, 'title': title, 'description': description},
-          ]),
-        ),
+        client(() async => collection([entry]), detail: entry),
       );
       await tester.pumpAndSettle();
       final text = tester.widget<Text>(find.text(title));
       expect(text.overflow, TextOverflow.ellipsis);
-      await tester.ensureVisible(find.text('Read preview'));
+      await tester.ensureVisible(find.text('View details'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Read preview'));
+      await tester.tap(find.text('View details'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AlertDialog, description), findsOneWidget);
+      expect(
+        find.widgetWithText(ExperienceDetailPage, description),
+        findsOneWidget,
+      );
+      expect(tester.widget<Text>(find.text(description)).maxLines, isNull);
+      await tester.ensureVisible(find.text('Reference UUID'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reference UUID').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

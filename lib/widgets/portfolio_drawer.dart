@@ -46,9 +46,14 @@ Future<void> openPortfolioDestination(
 }
 
 class PortfolioDrawer extends StatelessWidget {
-  const PortfolioDrawer({super.key, required this.currentDestination});
+  const PortfolioDrawer({
+    super.key,
+    required this.currentDestination,
+    this.onReselect,
+  });
 
   final PortfolioDestination currentDestination;
+  final VoidCallback? onReselect;
 
   void _select(BuildContext context, PortfolioDestination destination) {
     // Close the drawer via Scaffold so this never pops the page underneath it.
@@ -57,6 +62,8 @@ class PortfolioDrawer extends StatelessWidget {
     scaffold.closeDrawer();
     if (destination != currentDestination) {
       openPortfolioDestination(pageContext, destination);
+    } else {
+      onReselect?.call();
     }
   }
 

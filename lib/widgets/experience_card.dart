@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'package:myportofolio_mobile/widgets/experience_artwork.dart';
 
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
@@ -8,11 +8,11 @@ class ExperienceCard extends StatelessWidget {
   const ExperienceCard({
     super.key,
     required this.experience,
-    required this.onPreview,
+    required this.onOpen,
   });
 
   final Experience experience;
-  final ValueChanged<Experience> onPreview;
+  final ValueChanged<String> onOpen;
 
   String _dates(BuildContext context) {
     final format = MaterialLocalizations.of(context).formatMonthYear;
@@ -26,7 +26,13 @@ class ExperienceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final thumbnail = _Thumbnail(experience: experience);
+    final thumbnail = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: ExperienceArtwork(
+        experience: experience,
+        image: experienceThumbnail(experience.thumbnail),
+      ),
+    );
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -89,7 +95,7 @@ class ExperienceCard extends StatelessWidget {
               style: const TextStyle(color: Color(0xFF50425F), fontSize: 13),
             ),
             const Text(
-              'Read preview',
+              'View details',
               style: TextStyle(
                 color: Color(0xFF483459),
                 decoration: TextDecoration.underline,
@@ -103,7 +109,8 @@ class ExperienceCard extends StatelessWidget {
     );
     return ExperienceGlass(
       child: InkWell(
-        onTap: () => onPreview(experience),
+        // The API validates every collection UUID before creating a card.
+        onTap: () => onOpen(experience.id!),
         focusColor: const Color(0x42777AB9),
         hoverColor: const Color(0x24777AB9),
         child: Padding(
@@ -133,91 +140,4 @@ class ExperienceCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.experience});
-  final Experience experience;
-
-  @override
-  Widget build(BuildContext context) {
-    final uri = Uri.tryParse(experience.thumbnail?.trim() ?? '');
-    final fallback = Semantics(
-      image: true,
-      label: 'Abstract artwork, no thumbnail available',
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFB9D3F5), Color(0xFFC5B7DF), Color(0xFFF5D4ED)],
-          ),
-        ),
-        child: CustomPaint(
-          painter: OpalRibbon(variation: experience.category.index),
-        ),
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child:
-          uri != null &&
-              (uri.scheme == 'https' || uri.scheme == 'http') &&
-              uri.host.isNotEmpty
-          ? Image.network(
-              uri.toString(),
-              fit: BoxFit.cover,
-              semanticLabel: 'Thumbnail for ${experience.title}',
-              frameBuilder: (_, child, frame, synchronous) =>
-                  frame != null || synchronous ? child : fallback,
-              errorBuilder: (_, _, _) => fallback,
-            )
-          : fallback,
-    );
-  }
-}
-
-/// Intersecting elliptical ribbons with a directional pearl reflection.
-class OpalRibbon extends CustomPainter {
-  const OpalRibbon({this.variation = 0});
-  final int variation;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(size.width * 0.53, size.height * 0.52);
-    final unit = math.min(size.width, size.height * 1.75);
-    canvas.scale(unit);
-    canvas.rotate(-0.68 + variation * 0.46);
-    const rect = Rect.fromLTWH(-0.48, -0.19, 0.96, 0.38);
-    final paint = Paint()..style = PaintingStyle.stroke;
-    const sheen = SweepGradient(
-      colors: [
-        Color(0xFFC1B8EC),
-        Color(0xFFFFF0C2),
-        Color(0xFFFAF8FF),
-        Color(0xFF8583B8),
-        Color(0xFFB9D3F5),
-        Color(0xFFFCF9FF),
-        Color(0xFFC1B8EC),
-      ],
-    );
-    for (var i = 0; i < 4; i++) {
-      canvas.rotate(0.30 + variation * 0.12);
-      paint
-        ..strokeWidth = 0.049
-        ..shader = sheen.createShader(rect);
-      canvas.drawOval(rect, paint);
-      paint
-        ..shader = null
-        ..strokeWidth = 0.006
-        ..color = const Color(0xBBFFFFFF);
-      canvas.drawOval(rect.inflate(0.020), paint);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(OpalRibbon oldDelegate) =>
-      oldDelegate.variation != variation;
 }
