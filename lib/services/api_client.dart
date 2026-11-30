@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:json_annotation/json_annotation.dart';
 import 'package:myportofolio_mobile/config/api_config.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 enum ApiFailureKind {
@@ -14,9 +15,18 @@ enum ApiFailureKind {
   invalidToken,
   validation,
   forbidden,
+  notFound,
 }
 
-enum ApiOperation { projects, login, logout, createProject }
+enum ApiOperation {
+  projects,
+  login,
+  logout,
+  createProject,
+  experiences,
+  experienceDetail,
+  createExperience,
+}
 
 /// Public error metadata, without response bodies or internal server details.
 class ApiException implements Exception {
@@ -35,6 +45,9 @@ class ApiException implements Exception {
       ApiOperation.projects =>
         'Proyek belum dapat dimuat. Coba lagi beberapa saat.',
       ApiOperation.login => 'Login belum dapat diproses. Silakan coba lagi.',
+      ApiOperation.experiences || ApiOperation.experienceDetail =>
+        'Experience belum dapat dimuat. Silakan coba lagi.',
+      ApiOperation.createExperience => 'Experience belum dapat disimpan. Periksa daftar Experience sebelum mencoba lagi.',
       ApiOperation.createProject => 'Proyek belum dapat disimpan. Periksa daftar proyek sebelum mencoba lagi.',
       ApiOperation.logout => 'Pencabutan sesi server belum berhasil. Anda tetap keluar dari aplikasi.',
     },
@@ -42,18 +55,33 @@ class ApiException implements Exception {
       ApiOperation.projects =>
         'Data proyek belum dapat dibaca. Silakan coba lagi.',
       ApiOperation.createProject => 'Konfirmasi dari server tidak dapat dibaca. Periksa daftar proyek sebelum mencoba lagi.',
+      ApiOperation.experiences || ApiOperation.experienceDetail =>
+        'Data Experience belum dapat dibaca. Silakan coba lagi.',
+      ApiOperation.createExperience => 'Konfirmasi Experience belum dapat dibaca. Periksa daftar Experience sebelum mencoba lagi.',
       _ => 'Respons autentikasi belum dapat dibaca. Silakan coba lagi.',
     },
-    ApiFailureKind.connection =>
-      operation == ApiOperation.createProject
-          ? 'Penyimpanan belum dapat dikonfirmasi. Periksa koneksi dan daftar proyek sebelum mencoba lagi.'
-          : 'Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.',
+    ApiFailureKind.connection => switch (operation) {
+      ApiOperation.createProject => 'Penyimpanan belum dapat dikonfirmasi. Periksa koneksi dan daftar proyek sebelum mencoba lagi.',
+      ApiOperation.createExperience => 'Penyimpanan belum dapat dikonfirmasi. Periksa koneksi dan daftar Experience sebelum mencoba lagi.',
+      _ => 'Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.',
+    },
     ApiFailureKind.invalidCredentials => 'Username atau password tidak cocok.',
     ApiFailureKind.invalidToken =>
       'Sesi tidak valid atau sudah berakhir. Silakan login kembali.',
-    ApiFailureKind.validation =>
-      'Server menolak isian proyek. Periksa kembali data yang Anda masukkan.',
-    ApiFailureKind.forbidden => 'Akun ini tidak memiliki izin menyimpan proyek. Hanya superuser yang dapat menambah proyek.',
+    ApiFailureKind.validation => switch (operation) {
+      ApiOperation.createExperience => 'Server menolak isian Experience. Periksa kembali data yang Anda masukkan.',
+      ApiOperation.experiences ||
+      ApiOperation.experienceDetail => 'Permintaan Experience tidak valid.',
+      _ =>
+        'Server menolak isian proyek. Periksa kembali data yang Anda masukkan.',
+    },
+    ApiFailureKind.forbidden => switch (operation) {
+      ApiOperation.createExperience => 'Akun ini tidak memiliki izin menambah Experience. Hanya superuser yang dapat menambah Experience.',
+      ApiOperation.experiences || ApiOperation.experienceDetail =>
+        'Akun ini tidak memiliki izin membaca Experience.',
+      _ => 'Akun ini tidak memiliki izin menyimpan proyek. Hanya superuser yang dapat menambah proyek.',
+    },
+    ApiFailureKind.notFound => 'Experience tidak ditemukan.',
   };
 
   @override
@@ -278,6 +306,130 @@ class ApiClient {
       throw const ApiException(ApiFailureKind.invalidResponse);
     } on TypeError {
       throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+  }
+
+  Future<List<Experience>> getExperiences() async {
+    const operation = ApiOperation.experiences;
+    final response = await _request(
+      () => _client.get(
+        ApiConfig.experiencesUri,
+        headers: const {'Accept': 'application/json'},
+      ),
+      operation,
+    );
+    return _decodeExperienceResponse(response, operation, 200, (json) {
+      if (json is! List<dynamic>) {
+        throw const FormatException('Expected an Experience array.');
+      }
+      return json.map(_decodeExperience).toList(growable: false);
+    });
+  }
+
+  Future<Experience> getExperience(String id) async {
+    const operation = ApiOperation.experienceDetail;
+    if (!_experienceIdPattern.hasMatch(id)) {
+      throw const ApiException(ApiFailureKind.validation, operation: operation);
+    }
+    final normalizedId = id.toLowerCase();
+    final response = await _request(
+      () => _client.get(
+        ApiConfig.experienceUri(normalizedId),
+        headers: const {'Accept': 'application/json'},
+      ),
+      operation,
+    );
+    return _decodeExperienceResponse(response, operation, 200, (json) {
+      final experience = _decodeExperience(json);
+      if (experience.id?.toLowerCase() != normalizedId) {
+        throw const FormatException('Unexpected Experience identifier.');
+      }
+      return experience;
+    });
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    const operation = ApiOperation.createExperience;
+    if (!_validToken(token)) {
+      throw const ApiException(
+        ApiFailureKind.invalidToken,
+        operation: operation,
+      );
+    }
+    final response = await _request(
+      () => _client.post(
+        ApiConfig.experiencesUri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Token $token',
+        },
+        body: jsonEncode(experience.toJson()),
+      ),
+      operation,
+    );
+    return _decodeExperienceResponse(
+      response,
+      operation,
+      201,
+      _decodeExperience,
+    );
+  }
+
+  static final _experienceIdPattern = RegExp(
+    r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
+
+  static Experience _decodeExperience(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Expected an Experience object.');
+    }
+    final id = json['id'];
+    if (id is! String || !_experienceIdPattern.hasMatch(id)) {
+      throw const FormatException('Invalid Experience identifier.');
+    }
+    // The generated int decoder accepts num and would truncate a fraction.
+    final starCount = json['star_count'];
+    if (starCount != null && starCount is! int) {
+      throw const FormatException('Invalid Experience star count.');
+    }
+    return Experience.fromJson(json);
+  }
+
+  static T _decodeExperienceResponse<T>(
+    http.Response response,
+    ApiOperation operation,
+    int expectedStatus,
+    T Function(Object?) decode,
+  ) {
+    final statusCode = response.statusCode;
+    if (statusCode != expectedStatus) {
+      final kind = switch (statusCode) {
+        400 => ApiFailureKind.validation,
+        401 => ApiFailureKind.invalidToken,
+        403 => ApiFailureKind.forbidden,
+        404 => ApiFailureKind.notFound,
+        >= 200 && < 300 => ApiFailureKind.invalidResponse,
+        _ => ApiFailureKind.http,
+      };
+      throw ApiException(kind, statusCode: statusCode, operation: operation);
+    }
+
+    final invalidResponse = ApiException(
+      ApiFailureKind.invalidResponse,
+      statusCode: statusCode,
+      operation: operation,
+    );
+    try {
+      return decode(jsonDecode(utf8.decode(response.bodyBytes)));
+    } on FormatException {
+      throw invalidResponse;
+    } on CheckedFromJsonException {
+      throw invalidResponse;
     }
   }
 
