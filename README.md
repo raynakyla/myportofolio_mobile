@@ -1,14 +1,10 @@
 # MyPortfolio Mobile
 
-MyPortfolio Mobile adalah aplikasi portofolio Flutter yang dimulai pada Tutorial
-8 PBP, Tugas 7, Tutorial 09, dan Tugas Individu 8 semester 2026/2027 di repositori
-mobile yang sama. Proyek ini terpisah dari portofolio Django. Home memakai data
-statis. Daftar dan detail Project membaca API Django, dan Save pada form
-Project menyimpan data ke Django untuk akun superuser. Form Experience
-menampilkan snapshot lokal dalam dialog ringkasan.
+[![CI · Assignment 9](https://github.com/raynakyla/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=task%2Ftugas-9)](https://github.com/raynakyla/myportofolio_mobile/actions/workflows/main.yaml?query=branch%3Atask%2Ftugas-9)
 
-Mulai dari [panduan menjalankan aplikasi](#menjalankan-aplikasi), lihat
-[struktur penting](#struktur-penting), atau baca [refleksi Tugas 8](#tugas-8).
+MyPortfolio Mobile adalah aplikasi portofolio Flutter yang dikembangkan sejak Tutorial 8 PBP. Aplikasi ini terhubung ke API Django untuk membaca dan menambah Project dan Experience. [Backend Assignment 9](https://github.com/raynakyla/myportofolio/tree/task/tugas-9).
+
+Mulai dari [panduan Windows](#menjalankan-aplikasi), [verifikasi end-to-end](#verifikasi-end-to-end-lokal), atau [refleksi Assignment 9](#assignment-9).
 
 ## Identitas
 
@@ -18,122 +14,58 @@ Mulai dari [panduan menjalankan aplikasi](#menjalankan-aplikasi), lihat
 
 ## Fitur yang Sudah Tersedia
 
-- Tiga kartu informasi terpisah untuk nama, NPM, dan kelas.
-- Empat tombol menu: **Lihat Proyek**, **Tambah Experience**, **Tambah Project**,
-  dan **Login/Logout**, mengikuti status sesi.
-- Lihat Proyek membuka daftar/detail publik. Tambah Project meminta login;
-  Tambah Experience tetap membuka preview lokal tanpa login.
-- Drawer bersama berisi Home, Lihat Proyek, Tambah Experience, dan Tambah Project, dengan
-  navigasi tanpa menumpuk salinan halaman.
-- Form Experience dengan validasi, kategori sesuai model Django lokal, dan
-  tanggal/waktu UTC. Dialog ringkasan memakai snapshot data valid dan tetap
-  mempertahankan isian setelah ditutup.
-- Form Project dengan judul, deskripsi, kategori, peran, dan keahlian yang
-  wajib diisi. Setelah Django menyimpan proyek, dialog konfirmasi menampilkan
-  data dari server dan menyediakan akses ke daftar terbaru.
-- Layout responsif untuk layar lebar dan layar sempit.
-- Tema pastel dengan gradient, panel kaca transparan, sudut membulat, dan
-  bayangan lembut.
-- Playfair Display untuk heading serta brand, dan DM Sans untuk teks antarmuka.
-  Kedua font dibundel secara lokal sehingga dapat digunakan tanpa koneksi
-  internet.
-
-Login/logout memakai API Django dan sesi dalam memori.
+- Home menampilkan identitas dan lima kartu aksi. Kartu dan drawer memakai tujuan navigasi bertipe.
+- Daftar dan detail Experience dapat dibuka tanpa login. Daftar mendukung refresh dan retry. Detail mengambil data terbaru berdasarkan UUID.
+- Daftar dan detail Project dapat dibuka tanpa login.
+- Add Experience dan Add Project meminta login. Django hanya mengizinkan superuser membuat entri. Dialog sukses menampilkan data yang dikonfirmasi server.
+- Login dan logout memakai API token DRF. Sesi disimpan dalam memori aplikasi.
+- Halaman Experience memakai antarmuka berbahasa Inggris dan panel kaca. Playfair Display dan DM Sans dibundel sebagai aset lokal.
 
 ## Prasyarat
 
-Sebelum menjalankan aplikasi, pastikan perangkat sudah memiliki:
-
-- Flutter SDK channel stable dengan Dart yang memenuhi `sdk: ^3.13.7` pada
-  `pubspec.yaml` (minimal Dart 3.13.7 dan di bawah 4.0.0). Perintah `flutter`
-  harus tersedia di `PATH`;
-- Git yang bisa dipanggil dari terminal; dan
-- Google Chrome untuk target web.
-
-Koneksi internet diperlukan untuk clone dan mengambil dependensi pertama kali.
-Font sudah ada di aset lokal. Repositori atau server Django tidak diperlukan
-untuk mencoba kedua form pada tahap preview ini.
-
-Android SDK juga diperlukan untuk pengujian pada emulator atau perangkat Android.
-Keberadaan folder `android/` belum berarti SDK di komputer pembaca sudah siap;
-ikuti langkah Android opsional di bawah jika toolchain belum dikonfigurasi.
+- Git dan PowerShell di Windows.
+- Flutter stable **3.47.9** dengan Dart **3.13.7**. Tambahkan direktori `flutter\bin` ke PATH. [Arsip Flutter SDK](https://docs.flutter.dev/install/archive).
+- Google Chrome untuk web, atau Android Studio dengan Android SDK, command-line tools, dan satu emulator.
+- Python untuk menjalankan backend Django lokal. Backend diperlukan untuk mencoba koleksi, detail, dan penyimpanan.
 
 ## Menjalankan Aplikasi
 
-Buka **Command Prompt (CMD)** di Windows. Blok perintah pada bagian ini bisa
-disalin ke CMD; contoh clone menggunakan folder pengguna agar tidak bergantung
-pada lokasi proyek di komputer saya.
+Dari PowerShell, clone branch Assignment 9 dan siapkan dependency serta serializer.
 
-1. Pastikan Git dan Flutter dikenali, lalu baca hasil pemeriksaan toolchain.
-
-   ```bat
-   git --version
-   flutter --version
-   flutter doctor
-   ```
-
-2. Clone URL repositori yang tercatat pada remote `origin`, masuk ke direktori
-   proyek, lalu pilih branch pengerjaan Tugas 8.
-
-   ```bat
-   cd /d "%USERPROFILE%"
-   git clone https://github.com/raynakyla/myportofolio_mobile.git
-   cd myportofolio_mobile
-   git switch task/tugas-8
-   ```
-
-   Jika repositori sudah ada di lokasi kerja saya, cukup masuk dengan
-   `cd /d C:\myportofolio_mobile`. Tidak perlu clone lagi ke folder yang sama.
-
-3. Dari direktori yang berisi `pubspec.yaml`, ambil dependensi dan periksa
-   perangkat yang tersedia.
-
-   ```bat
-   flutter pub get
-   dart run build_runner build
-   flutter devices
-   ```
-
-4. Pastikan Chrome tercantum pada daftar perangkat, lalu jalankan target web.
-   Folder `web/` tersedia di repositori. Jika Chrome belum terdeteksi, periksa
-   pemasangan Chrome dan hasil `flutter doctor` terlebih dahulu.
-
-   ```bat
-   flutter run -d chrome
-   ```
-
-   Setelah selesai mencoba aplikasi, tekan `q` di terminal untuk menghentikan
-   proses sebelum menjalankan pemeriksaan berikutnya.
-
-5. Jalankan analisis statis dan tes dari direktori proyek.
-
-   ```bat
-   flutter analyze --no-pub
-   flutter test
-   ```
-
-   `flutter analyze` juga dapat dipakai; opsi `--no-pub` menggunakan dependensi
-   yang sudah diambil pada langkah 3.
-
-**Android (opsional).** Folder `android/` tersedia, tetapi panduan Chrome di atas
-tidak memerlukan Android SDK. Untuk mencoba Android, pasang Android Studio
-beserta Android SDK dan command-line tools, lalu siapkan emulator atau perangkat
-dengan USB debugging. Jika SDK belum dikonfigurasi, selesaikan temuan bagian
-Android toolchain pada `flutter doctor` sebelum melanjutkan.
-
-```bat
-flutter doctor --android-licenses
+```powershell
+Set-Location ~
+git clone --branch task/tugas-9 https://github.com/raynakyla/myportofolio_mobile.git
+Set-Location myportofolio_mobile
+flutter --version
 flutter doctor
+flutter pub get --enforce-lockfile
+dart run build_runner build --delete-conflicting-outputs
 flutter devices
-flutter run
 ```
 
-Pada pilihan perangkat yang muncul, pilih emulator/perangkat Android yang
-terdeteksi. Bagian ini merupakan petunjuk menjalankan target yang tersedia;
-pengujian langsung pada Android belum diverifikasi dalam tahap dokumentasi ini.
+Pada `build_runner` **2.17.1** yang dipatok oleh lockfile, flag warisan `--delete-conflicting-outputs` diterima tetapi diabaikan dengan peringatan. Perintah tanpa flag, `dart run build_runner build`, menjalankan generator yang sama dan dipakai di CI. Generate ulang setelah perubahan model. `project.g.dart` dan `experience.g.dart` diabaikan Git.
 
-Dokumentasi resmi Flutter dapat dibaca di
-[docs.flutter.dev](https://docs.flutter.dev/).
+### Android emulator
+
+Mulai backend dengan panduan [verifikasi lokal](#verifikasi-end-to-end-lokal), lalu nyalakan emulator dari Android Studio. Jalankan `flutter doctor --android-licenses` jika diagnosis Flutter meminta persetujuan lisensi. Ganti ID emulator contoh dengan ID dari `flutter devices`.
+
+```powershell
+flutter run -d emulator-5554 "--dart-define=API_BASE_URL=http://10.0.2.2:8000"
+```
+
+`10.0.2.2` adalah alamat host dari emulator Android dan nilai bawaan development aplikasi. Manifest debug mengizinkan HTTP untuk Django lokal.
+
+### Chrome
+
+Dengan backend lokal hidup, jalankan dari root repositori Flutter.
+
+```powershell
+flutter run -d chrome --web-port 3000 "--dart-define=API_BASE_URL=http://127.0.0.1:8000"
+```
+
+Django development mengizinkan origin web `http://localhost:3000` dan `http://127.0.0.1:3000`. `API_BASE_URL` dikompilasi ke aplikasi dan harus berupa origin, misalnya `http://127.0.0.1:8000`. Aplikasi menambahkan rute `/api/v1/…` sendiri. Untuk APK release dan perangkat fisik, gunakan origin HTTPS Django yang dapat dijangkau perangkat. [Konfigurasi release](#cicd-assignment-9).
+
+Bagian tutorial di bawah mencatat versi historis proyek. Gunakan petunjuk Assignment 9 di atas untuk menjalankan branch saat ini.
 
 ## Fondasi Tutorial 10: Dependensi, URL API, dan Model Project
 
@@ -330,121 +262,112 @@ periksa daftar sebelum mencoba menyimpan lagi.
 
 ## CI/CD Tutorial 10
 
-Workflow **CI** berjalan pada push ke `main` dan pull request. Job `build`
-menggunakan Flutter 3.47.9 dan dependensi dari lockfile. Job ini menjalankan
-`build_runner` pada checkout CI, lalu memeriksa format, analyzer, dan seluruh tes. Coverage dilaporkan
-setelah mengecualikan file `*.g.dart`, dengan ambang minimum 0%.
+Pada Tutorial 10, job manual menggunakan Flutter 3.47.9 untuk mengambil dependency dari lockfile, menghasilkan serializer, memeriksa format, menjalankan analyzer, dan menjalankan tes. Cakupan dilaporkan dengan mengecualikan `*.g.dart` tanpa ambang kelulusan. Assignment 9 mengganti job pemeriksaan dengan reusable workflow dan mempertahankan job APK serta versi toolchain.
 
-Reusable workflow Very Good Open Source `flutter_package.yml@v2` menerima
-`setup`, `coverage_excludes`, `min_coverage`, dan `timeout_minutes` dari
-tutorial. Contoh tersebut memakai `very_good test`. Job eksplisit di repo ini
-menjalankan perintah Flutter secara langsung dan memakai lockfile.
-`build_runner` 2.17.1 menerima flag lama `--delete-conflicting-outputs`,
-menampilkan peringatan, dan menjalankan generate tanpa efek dari flag tersebut.
-[Sumber reusable workflow](https://github.com/VeryGoodOpenSource/very_good_workflows/blob/v2/.github/workflows/flutter_package.yml).
+## Verifikasi End-to-End Lokal
 
-Untuk mengulang pemeriksaan inti dari root proyek dengan Flutter 3.47.9:
+Gunakan clone backend baru di direktori terpisah agar pengujian memakai SQLite lokal. Jalankan perintah berikut di PowerShell.
 
 ```powershell
-flutter pub get --enforce-lockfile
-dart run build_runner build
-dart format --output=none --set-exit-if-changed .
-flutter analyze --no-pub
-flutter test --no-pub --coverage
+Set-Location ~
+git clone --branch task/tugas-9 https://github.com/raynakyla/myportofolio.git myportofolio-qa
+Set-Location myportofolio-qa
+python -m venv env
+$djangoPython = '.\env\Scripts\python.exe'
+& $djangoPython -m pip install -r requirements.txt
+$env:PRODUCTION = 'False'
+& $djangoPython manage.py migrate
+& $djangoPython manage.py test
+& $djangoPython manage.py createsuperuser --username studio-owner
+& $djangoPython manage.py shell -c "from django.contrib.auth import get_user_model; get_user_model().objects.create_user(username='studio-reader')"
+& $djangoPython manage.py changepassword studio-reader
+& $djangoPython manage.py runserver 127.0.0.1:8000
 ```
 
-Jika `actionlint` tersedia, jalankan
-`actionlint .github/workflows/main.yaml` untuk memeriksa workflow lokal.
+Pada Django, GET daftar dan detail Experience bersifat publik. Ketiga endpoint Experience memakai `TokenAuthentication` lebih dahulu, lalu `SessionAuthentication`. Create melalui `POST /api/v1/experiences/` hanya tersedia untuk superuser. Token pengguna biasa dapat login tetapi POST mendapat HTTP 403. Sesi web tetap memakai cookie Django dan CSRF untuk request yang mengubah data.
 
-Setelah job `build` sukses, `build_apk` menyiapkan JDK 17, Android SDK 36,
-dan NDK 28.2, kemudian mengompilasi APK release. Untuk mengunduhnya, masuk ke
-GitHub, buka **Actions → CI → run yang sukses → Artifacts**, lalu unduh
-**app-release-apk** dan ekstrak `app-release.apk`. Build ini mengikuti
-konfigurasi Gradle proyek yang memakai kunci debug untuk penandatanganan APK.
-[Panduan unduh artifact](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
+1. Jalankan Flutter di emulator atau Chrome dengan origin lokal di atas. Dalam keadaan logout, buka **View Experiences**. Setelah entri dibuat, ulangi dalam keadaan logout dan buka **View details** untuk memeriksa GET detail publik.
+2. Pilih **Add Experience**, login sebagai `studio-owner`, isi judul unik, cerita, dan kategori. Tekan **Save experience**. Cocokkan UUID pada dialog **Experience saved.** dengan detail setelah memilih **View experiences**. Untuk memeriksa GET langsung, salin UUID ke perintah PowerShell berikut. Kedua GET dapat dijalankan tanpa header autentikasi.
 
-Artifact bawaan memakai `API_BASE_URL=http://10.0.2.2:8000`, alamat host dari
-emulator Android. Untuk perangkat yang perlu mengakses Django publik, build
-ulang dengan origin HTTPS Django yang telah diverifikasi dan dapat dijangkau
-perangkat. Isi variabel berikut dengan origin tersebut, tanpa `/api/v1/`:
+   ```powershell
+   $api = 'http://127.0.0.1:8000/api/v1'
+   $experienceId = Read-Host 'UUID yang ditampilkan dialog sukses'
+   Invoke-RestMethod "$api/experiences/"
+   Invoke-RestMethod "$api/experiences/$experienceId/"
+   ```
 
-```powershell
-$backendUrl = Read-Host 'Origin HTTPS Django'
-flutter build apk --release "--dart-define=API_BASE_URL=$backendUrl"
-```
+3. Logout, lalu login sebagai `studio-reader`. Coba Save Experience dengan isian valid. SnackBar izin harus muncul, isi form tetap tersedia, dan sesi tetap aktif. Logout sebelum beralih ke akun superuser.
+4. Login lagi sebagai `studio-owner` di Flutter dan siapkan draft baru dengan judul unik. Sebelum menekan Save, cabut token akun yang sama dari terminal kedua. DRF menggunakan token yang sama untuk akun tersebut sampai logout mencabutnya. Perintah berikut meminta password secara interaktif dan menyimpan token dalam variabel tanpa mencetaknya.
 
-Manifest utama menyediakan izin `INTERNET` untuk koneksi HTTPS pada release.
-Pengaturan cleartext pengembangan ada di manifest debug. `flutter doctor -v`
-pada lingkungan verifikasi lokal tidak menemukan Android SDK. Build dan
-pengunggahan artifact baru dapat dikonfirmasi pada run GitHub Actions pertama.
+   ```powershell
+   $api = 'http://127.0.0.1:8000/api/v1'
+   $owner = Get-Credential -UserName 'studio-owner' -Message 'Akun Django lokal'
+   $loginBody = @{
+     username = $owner.UserName
+     password = $owner.GetNetworkCredential().Password
+   } | ConvertTo-Json
+   try {
+     $authResult = Invoke-RestMethod "$api/auth/token/" -Method Post -ContentType 'application/json' -Body $loginBody
+     $headers = @{ Authorization = "Token $($authResult.token)" }
+     (Invoke-WebRequest "$api/auth/logout/" -Method Post -Headers $headers -UseBasicParsing).StatusCode
+   } finally {
+     Remove-Variable owner, loginBody, authResult, headers -ErrorAction SilentlyContinue
+   }
+   ```
+
+   Hasil logout adalah HTTP 204. Tekan Save di Flutter untuk memicu HTTP 401. Batalkan login sekali untuk memeriksa bahwa draft masih ada. Pilih Save lagi untuk membuka login, lalu masuk. Tekan **Save experience** sekali lagi untuk mengirim draft. Koleksi harus menampilkan satu entri dengan judul uji tersebut.
+
+## CI/CD Assignment 9
+
+[Workflow CI](.github/workflows/main.yaml) berjalan saat push ke `main` atau `task/tugas-9`, dan saat pull request. Job `build` memanggil `flutter_package.yml@v2` dari Very Good Workflows. Setup memeriksa lockfile, menjalankan `flutter pub get --enforce-lockfile`, dan menghasilkan kedua serializer sebelum reusable workflow memeriksa format, menganalisis `lib` dan `test`, serta menjalankan tes dengan urutan acak. Laporan cakupan mencakup `lib` dan mengecualikan `**/*.g.dart`. Ambang kelulusan **95%** memberi ruang untuk variasi runner dari baseline Very Good CLI lokal **96,86%** (1.880 dari 1.941 baris kode yang ditulis di `lib`). [Sumber reusable workflow v2](https://github.com/VeryGoodOpenSource/very_good_workflows/blob/v2/.github/workflows/flutter_package.yml).
+
+Setelah `build` sukses, `build_apk` menyiapkan Flutter 3.47.9, JDK 17, Android SDK 36, Build Tools 36.0.0, dan NDK 28.2.13676358. Job tersebut mengambil dependency secara terkunci dan menghasilkan serializer lagi di checkout-nya sendiri. APK dirakit dalam mode release dan memakai konfigurasi tanda tangan debug yang sudah ada. Upload gagal jika `build/app/outputs/flutter-apk/app-release.apk` tidak ditemukan.
+
+### Origin API untuk APK release
+
+Alamat PWS yang tercantum di konfigurasi Django adalah [rayna-kayla-myportofolio.pws.cs.ui.ac.id](https://rayna-kayla-myportofolio.pws.cs.ui.ac.id/). Saat diperiksa, endpoint HTTPS `/api/v1/experiences/` dan `/api/v1/projects/` mengembalikan **404**. Branch Django Assignment 9 tersedia di GitHub. Deploy API pada origin HTTPS belum terverifikasi.
+
+Setelah deployment Assignment 9 tersedia, periksa kedua endpoint GET publik dan pastikan responsnya HTTP 200 dengan JSON. Di repositori **mobile**, buka **Settings → Secrets and variables → Actions → Variables → New repository variable**. Isi nama `API_BASE_URL` dan nilainya dengan origin HTTPS yang telah diverifikasi, tanpa `/api/v1/`, query, atau informasi login. Workflow memasukkan origin ini dengan `--dart-define=API_BASE_URL`. Jika variabel kosong, workflow tetap memverifikasi kompilasi dan mengeluarkan peringatan. Artifact saat itu adalah **APK build-only** dengan origin placeholder `https://example.invalid`. [Panduan variabel GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository).
+
+### Mengunduh APK
+
+1. Push commit ke branch `task/tugas-9` untuk memicu CI.
+2. Buka **Actions → CI**, pilih run untuk commit tersebut, dan pastikan kedua job sukses.
+3. Pada **Artifacts**, unduh **app-release-apk** dan ekstrak `app-release.apk`. Simpan tautan branch dan run yang sesuai untuk submission. [Panduan unduh artifact](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
+4. Jika origin API sudah dikonfigurasi dan APK berhasil dibuat ulang, instal APK pada perangkat uji. Periksa **View Experiences** dan buka satu detail dari perangkat. Pengujian perangkat fisik belum dilakukan pada milestone ini.
 
 ## Struktur Penting
 
 | Lokasi | Fungsi |
 | --- | --- |
-| `lib/main.dart` | Entry point `runApp`, `MaterialApp`, tema/font utama, dan pendaftaran named routes kedua form. |
-| `lib/screens/home_page.dart` | Halaman Home, identitas, hero, dan susunan empat kartu aksi. |
-| `lib/screens/experience_form_page.dart` | Halaman Tambah Experience, state isian, validasi, dan aksi Save. |
-| `lib/screens/project_form_page.dart` | Halaman Tambah Project dengan lima input wajib, validasi, dan penyimpanan ke Django. |
-| `lib/screens/project_list_page.dart` dan `project_detail_page.dart` | GET publik, status daftar, refresh, dan detail Project. |
-| `lib/services/api_client.dart` | HTTP client yang dapat diinjeksi dan error publik terstruktur. |
-| `lib/auth/auth_state.dart` dan `auth_navigation.dart` | State sesi dalam memori, guard, dan aksi logout. |
-| `lib/screens/login_page.dart` | Form login dengan validasi, indikator, retry, dan pembatalan. |
-| `lib/widgets/project_card.dart` dan `project_thumbnail.dart` | Kartu kaca, kategori/status pilihan, thumbnail dan fallback. |
-| `lib/models/experience_data.dart` | `ExperienceDraft` dan `ExperienceCategory` untuk snapshot lokal serta kategori pengalaman. |
-| `lib/models/project_data.dart` | `ProjectDraft` dan `ProjectCategory` untuk snapshot lokal serta kategori proyek. |
-| `lib/models/project.dart` | Model JSON API Project dan anotasi untuk generator serializer. |
-| `lib/config/api_config.dart` | Origin backend dari `API_BASE_URL` serta URI endpoint Project. |
-| `lib/widgets/portfolio_action_card.dart` | `ItemCard` dan metadata `ItemHomepage`, termasuk callback navigasi atau SnackBar. |
-| `lib/widgets/portfolio_drawer.dart` | Drawer bersama, daftar tujuan, dan helper navigasi tanpa duplikasi Home/form. |
-| `lib/widgets/experience_summary_dialog.dart` | `AlertDialog` ringkasan Experience valid, dengan isi yang bisa digulir. |
-| `lib/widgets/project_summary_dialog.dart` | `AlertDialog` ringkasan kelima nilai Project valid. |
-| `lib/widgets/portfolio_glass_panel.dart` | Panel glass bersama untuk Home, form, drawer, dan dialog. |
-| `lib/widgets/portfolio_glass_button.dart` | Tombol Save dan Tutup dengan state fokus, hover, dan tekan. |
-| `lib/widgets/portfolio_background.dart` | Latar cream dengan orb pastel bersama untuk Home dan form. |
-| `lib/theme/portfolio_colors.dart` | Palet warna bersama agar halaman dan widget tetap konsisten. |
-| `assets/fonts/` | Menyimpan font Playfair Display dan DM Sans beserta lisensinya agar tipografi tersedia secara offline. |
-| `test/widget_test.dart` | Tes Home, SnackBar, navigasi kartu/drawer, Back, dan layout responsif. |
-| `test/experience_form_test.dart` | Tes validasi, snapshot ringkasan, retensi isian, scroll panjang, dan inset keyboard. |
-| `test/project_form_test.dart` | Tes akses Project dari Home/drawer, validasi, dialog, kembali ke Home, dan layout. |
-| `test/project_model_test.dart` | Tes kontrak respons/input API, kategori, default null, dan pengecualian field server dari POST. |
-| `test/api_client_test.dart` dan `project_pages_test.dart` | Tes HTTP dengan MockClient, status layar, navigasi, refresh, link, dan aksesibilitas layout. |
-| `test/auth_api_test.dart`, `auth_state_test.dart`, dan `auth_widgets_test.dart` | Tes kontrak token, siklus sesi, provider, login, guard, dan logout gagal. |
-| `pubspec.yaml` | Mendefinisikan metadata proyek, dependency, dan registrasi aset font beserta weight yang digunakan. |
+| `lib/main.dart` | Entry point, tema, named routes, dan injeksi `ApiClient` serta `AuthState`. |
+| `lib/screens/` | Home, login, daftar/detail/form Experience, serta daftar/detail/form Project. |
+| `lib/models/experience.dart`, `lib/models/experience_data.dart` | Model JSON Experience, draft tervalidasi, dan kategori Django. |
+| `lib/models/project.dart`, `lib/models/project_data.dart` | Model JSON dan kategori Project. |
+| `lib/services/api_client.dart`, `lib/config/api_config.dart` | GET dan POST melalui HTTP, klasifikasi `ApiException`, serta origin dan rute API. |
+| `lib/auth/` | Sesi token dalam memori, guard login, dan logout. |
+| `lib/widgets/`, `lib/theme/` | Drawer bertipe, kartu aksi, brand panel, komponen kaca, konten detail, dialog konfirmasi, dan palet. |
+| `assets/fonts/` | Font Playfair Display, DM Sans, atribusi, dan lisensi. |
+| `test/` | Tes model, API dengan `MockClient`, navigasi, layout, pemuatan data, dan pemulihan sesi. |
+| `android/`, `web/` | Konfigurasi platform Android dan web. |
+| `pubspec.yaml`, `pubspec.lock` | Dependensi, versi terkunci, dan registrasi aset. |
+| `.github/workflows/main.yaml` | Pemeriksaan Flutter dan pembuatan artifact APK. |
 
-Di bawah `lib/`, `screens/` mengelompokkan halaman, `widgets/` menyimpan
-komponen antarmuka bersama, `models/` menyimpan data tanpa dependensi widget
-Flutter, dan `theme/` menyimpan palet. `test/` berisi widget test. Font TTF dan
-`OFL.txt` berada di `assets/fonts/dm_sans/` serta
-`assets/fonts/playfair_display/`.
-
-Pada Tutorial 9 tahap 5, `menu.dart` dipindah menjadi `screens/home_page.dart`,
-dan `portfolio_style.dart` dipisah menjadi palet warna serta widget panel glass.
-Pada perbaikan Tugas 8, kartu aksi dan metadatanya diekstrak ke
-`widgets/portfolio_action_card.dart` dengan perilaku yang tetap sama. Hero dan
-`InfoCard` khusus Home masih berada di file Home.
+Pada Tutorial 9 tahap 5, `menu.dart` dipindah menjadi `screens/home_page.dart`, dan `portfolio_style.dart` dipisah menjadi palet warna dan widget panel glass. Pada perbaikan Tugas 8, kartu aksi dan metadatanya diekstrak ke `widgets/portfolio_action_card.dart`. Hero dan `InfoCard` khusus Home masih berada di file Home.
 
 ## Pemeriksaan Kode
 
-Gunakan perintah berikut untuk menjalankan analisis statis dan seluruh widget
-test:
+Setelah menginstal dependency dan menjalankan generator, jalankan perintah berikut dari root repositori Flutter.
 
-```bat
+```powershell
+dart format --output=none --set-exit-if-changed lib test
 flutter analyze --no-pub
-flutter test
+flutter test --no-pub --coverage
+git diff --check
+git check-ignore -- lib/models/project.g.dart lib/models/experience.g.dart
 ```
 
-Hasil terakhir pada tahap implementasi Tugas 8: `flutter analyze --no-pub`
-tidak menemukan masalah dan `flutter test` melaporkan **36 tes lulus**. Angka ini
-berasal dari pemeriksaan implementasi sebelum pembaruan README ini; tes Flutter
-tidak dijalankan ulang hanya untuk perubahan dokumentasi.
-
-Tes memeriksa Home, SnackBar, akses kedua form dari kartu/drawer, navigasi
-berulang tanpa duplikasi route, Back, validasi form, isi `AlertDialog`, serta
-retensi isian setelah dialog ditutup dan pembaruan error saat isian diperbaiki.
-Pemeriksaan layout mencakup lebar 320, 390, dan 1280 px, deskripsi panjang,
-teks diperbesar, serta inset keyboard. Pemeriksaan visual Chrome dan keyboard
-perangkat nyata untuk build terbaru masih perlu dilakukan langsung.
+Pada verifikasi Assignment 9, **199 tes Flutter** dan **111 tes Django** lulus. Angka Flutter mencakup unit test dan widget test. Pengujian end-to-end terpisah menjalankan Flutter melalui HTTP lokal ke Django dengan SQLite sementara. Hasil tersebut adalah hasil lokal. Hasil GitHub Actions dan APK harus dilihat pada run untuk commit CI yang dikirim. Sebagai catatan historis, pemeriksaan Tugas 8 melaporkan 36 tes Flutter lulus.
 
 ## Font dan Lisensi
 
@@ -877,7 +800,33 @@ yang sekarang ada di branch `task/tugas-8`.
    merujuk pada Experience. Save keduanya tetap berupa preview lokal dan belum
    menyimpan data ke Django.
 
+### Assignment 9
+
+1. **Mengapa memakai `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)`?**
+
+   Saya ingin aturan JSON ada di model `Experience`, supaya form cukup mengubah `ExperienceDraft` yang sudah divalidasi menjadi objek bertipe. Generator mengubah `startedAt` dan `endedAt` ke `started_at` dan `ended_at` sesuai kontrak Django. Kalau saya merakit `Map` di widget dan salah mengirim `startedAt`, tanggal yang saya isi bisa tidak tersimpan sebagai `started_at`. `id`, `starCount`, dan `isStarred` tetap bisa dibaca dari respons. Anotasi `includeToJson: false` membuat ketiganya tidak ikut terkirim saat membuat Experience karena nilainya ditentukan server.
+
+2. **Mengapa membuat Future di `initState()` dan memakai `ApiException`?**
+
+   Saya menyimpan Future dari `getExperiences()` atau `getExperience(id)` di state halaman. `build()` bisa dipanggil lagi, misalnya setelah ukuran layar berubah. Kalau GET dipanggil di sana, satu halaman bisa mengirim banyak request dan kembali ke keadaan loading padahal pengguna tidak meminta refresh. Future baru dibuat saat refresh atau retry, atau ketika input request yang relevan berubah. `ApiException` membuat UI bisa membedakan daftar kosong yang sah, koneksi gagal, entri 404, dan respons rusak. Pada operasi Save, klasifikasi ini juga membedakan 401 yang butuh pemulihan sesi dan 403 yang berarti akun tidak punya izin. `null` saja tidak cukup untuk menentukan tindakan UI.
+
+3. **Apa bedanya `SessionAuthentication` dengan `TokenAuthentication` dan mengapa keduanya dipakai?**
+
+   Pada alur web Django Tutorial 04/07, browser mengirim cookie sesi setelah login, dan request yang mengubah data melalui sesi perlu token CSRF. Pada Tutorial 10, Flutter meminta token DRF lewat endpoint login dan mengirim `Authorization: Token <key>` untuk operasi tulis. Ini lebih cocok untuk klien Flutter yang tidak bergantung pada sesi login browser. Backend tetap mengaktifkan sesi untuk pengguna web. Di endpoint Experience, token diperiksa sebelum sesi agar token yang dicabut mendapat 401 dan form dapat membuka login ulang. Izin tetap diperiksa terpisah. Pengguna biasa dengan token valid mendapat 403 saat mencoba create, sedangkan superuser bisa menyimpan. GET daftar dan detail tetap bisa dikirim tanpa autentikasi.
+
+4. **Apa tugas `build` dan `build_apk`, dan mengapa `*.g.dart` masuk `.gitignore`?**
+
+   Di `.github/workflows/main.yaml`, `build` memanggil Very Good Workflows. Workflow mengambil checkout dan memasang Flutter serta dependency. Saya memakai input `setup` untuk memeriksa lockfile, mengambil dependency terkunci, dan menghasilkan serializer. Setelah itu reusable workflow memeriksa format, menjalankan analyzer, lalu menjalankan tes dan menegakkan cakupan minimum 95% di `lib` setelah file generated dikecualikan. `build_apk` menunggu pemeriksaan itu selesai, memasang toolchain Android, lalu menjalankan generator lagi karena job ini punya checkout sendiri. Job membangun APK release dan mengunggahnya sebagai `app-release-apk`. File `*.g.dart` masuk `.gitignore` supaya perubahan serializer berasal dari model dan generator yang versinya tercatat di lockfile. Dengan begitu, file generated yang basi tidak ikut ter-commit. CI tetap membutuhkan file tersebut karena deklarasi `part` di Dart merujuk ke hasil generator.
+
 ## Penggunaan AI
+
+### Penggunaan AI pada Assignment 9
+
+Saya menggunakan ChatGPT untuk penjelasan konsep, menyusun roadmap, menyiapkan prompt, menentukan arah desain, dan meninjau laporan implementasi. Saya meminta bantuan Codex untuk memeriksa kedua repositori, mengimplementasikan autentikasi backend, menghubungkan Flutter ke API, mengerjakan komponen UI, menulis tes, menyiapkan CI, dan menyusun dokumentasi.
+
+Saya membagi prompt menjadi milestone, mulai dari audit dan persiapan branch, lalu kontrak API, list/detail, form terautentikasi, verifikasi integrasi, dan terakhir CI serta README. Saya melakukan commit Git sendiri. Salah satu koreksi yang dapat dilihat pada implementasi adalah urutan autentikasi Experience agar token yang sudah dicabut menghasilkan 401 sambil mempertahankan alur sesi web. Pada pemeriksaan render, judul Experience di layar 320 px dengan teks 200% sempat terpotong di tengah kata. Ukuran heading disesuaikan dan hasilnya diperiksa ulang.
+
+Verifikasi mencakup tes otomatis Flutter dan Django serta alur Flutter melalui HTTP lokal ke database SQLite sementara. Kode dan dokumentasi yang dibantu AI tetap perlu saya pahami dan tinjau. Tes bisa melewatkan kondisi tertentu, dan hasil lokal belum menunjukkan perilaku APK di perangkat fisik atau status deployment PWS.
 
 ### Catatan Tutorial 8 dan Tugas 7
 
