@@ -10,12 +10,13 @@ import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
 enum PortfolioDestination {
   home('Home', Icons.home_outlined, '/'),
   experience(
-    'Tambah Experience',
+    'Preview Experience',
     Icons.work_outline_rounded,
     '/experience/add',
   ),
-  project('Tambah Project', Icons.add_to_photos_outlined, '/project/add'),
-  projects('Lihat Proyek', Icons.folder_outlined, '/projects');
+  project('Add Project', Icons.add_to_photos_outlined, '/project/add'),
+  projects('View Projects', Icons.folder_outlined, '/projects'),
+  experiences('View Experiences', Icons.auto_stories_outlined, '/experiences');
 
   const PortfolioDestination(this.label, this.icon, this.routeName);
 
@@ -36,7 +37,7 @@ Future<void> openPortfolioDestination(
   if (destination == PortfolioDestination.home) {
     navigator.popUntil((route) => route.isFirst);
   } else {
-    // Keep the original Home beneath one form, including when switching forms.
+    // Keep the original Home beneath a single top-level destination.
     navigator.pushNamedAndRemoveUntil(
       destination.routeName,
       (route) => route.isFirst,
@@ -88,7 +89,7 @@ class PortfolioDrawer extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Tutup navigasi',
+                  tooltip: 'Close navigation',
                   constraints: const BoxConstraints(
                     minWidth: 48,
                     minHeight: 48,
@@ -127,7 +128,7 @@ class PortfolioDrawer extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(left: 12, bottom: 12),
               child: Text(
-                'JELAJAHI',
+                'EXPLORE',
                 style: TextStyle(
                   color: PortfolioColors.muted,
                   fontSize: 11,

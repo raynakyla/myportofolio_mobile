@@ -8,9 +8,20 @@ import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
 const _compactWidth = 600.0;
 
 class ItemHomepage {
-  const ItemHomepage(this.name, this.icon, this.accent, this.accentInk);
+  const ItemHomepage(
+    PortfolioDestination this.destination,
+    this.icon,
+    this.accent,
+    this.accentInk, {
+    this.label,
+  });
 
-  final String name;
+  const ItemHomepage.session(this.icon, this.accent, this.accentInk)
+    : destination = null,
+      label = null;
+
+  final PortfolioDestination? destination;
+  final String? label;
   final IconData icon;
   final Color accent;
   final Color accentInk;
@@ -24,10 +35,11 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
-    final sessionAction = item.name == 'Logout';
-    final label = sessionAction
+    final destination = item.destination;
+    final sessionAction = destination == null;
+    final label = destination == null
         ? (auth.isLoggedIn ? 'Logout' : 'Login')
-        : item.name;
+        : item.label ?? destination.label;
     final icon = sessionAction && !auth.isLoggedIn
         ? Icons.login_rounded
         : item.icon;
@@ -87,33 +99,12 @@ class ItemCard extends StatelessWidget {
             : () {
                 final messenger = ScaffoldMessenger.of(context);
                 messenger.removeCurrentSnackBar();
-                if (item.name == 'Lihat Proyek') {
-                  openPortfolioDestination(
-                    context,
-                    PortfolioDestination.projects,
-                  );
-                  return;
-                }
-                if (item.name == 'Tambah Experience') {
-                  openPortfolioDestination(
-                    context,
-                    PortfolioDestination.experience,
-                  );
-                  return;
-                }
-                if (item.name == 'Tambah Project') {
-                  openPortfolioDestination(
-                    context,
-                    PortfolioDestination.project,
-                  );
-                  return;
-                }
-                if (sessionAction) {
-                  if (auth.isLoggedIn) {
-                    logoutAndReturnHome(context);
-                  } else {
-                    ensureLoggedIn(context);
-                  }
+                if (destination != null) {
+                  openPortfolioDestination(context, destination);
+                } else if (auth.isLoggedIn) {
+                  logoutAndReturnHome(context);
+                } else {
+                  ensureLoggedIn(context);
                 }
               },
         child: Row(

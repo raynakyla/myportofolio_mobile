@@ -19,25 +19,30 @@ class MyHomePage extends StatelessWidget {
 
   static const items = [
     ItemHomepage(
-      'Lihat Proyek',
+      PortfolioDestination.projects,
       Icons.folder_rounded,
       Color(0xFFF3D9EA),
       Color(0xFF884366),
     ),
     ItemHomepage(
-      'Tambah Experience',
+      PortfolioDestination.experiences,
+      Icons.auto_stories_outlined,
+      Color(0xFFCEDDF4),
+      Color(0xFF4C527F),
+    ),
+    ItemHomepage(
+      PortfolioDestination.experience,
       Icons.add_circle_rounded,
       PortfolioColors.pink,
       PortfolioColors.roseInk,
     ),
     ItemHomepage(
-      'Tambah Project',
+      PortfolioDestination.project,
       Icons.add_to_photos_outlined,
       PortfolioColors.yellow,
       Color(0xFF765621),
     ),
-    ItemHomepage(
-      'Logout',
+    ItemHomepage.session(
       Icons.logout_rounded,
       PortfolioColors.lavender,
       Color(0xFF605185),

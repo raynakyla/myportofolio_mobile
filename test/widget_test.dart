@@ -34,11 +34,12 @@ void main() {
     expect(find.text('2506657283'), findsOneWidget);
     expect(find.text('Rayna Kayla Rayvanka'), findsWidgets);
     expect(find.text('PBP F'), findsOneWidget);
-    expect(find.text('Lihat Proyek'), findsOneWidget);
-    expect(find.text('Tambah Experience'), findsOneWidget);
-    expect(find.text('Tambah Project'), findsOneWidget);
+    expect(find.text('View Projects'), findsOneWidget);
+    expect(find.text('Preview Experience'), findsOneWidget);
+    expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
-    expect(find.byType(ItemCard), findsNWidgets(4));
+    expect(find.text('View Experiences'), findsOneWidget);
+    expect(find.byType(ItemCard), findsNWidgets(5));
     expect(find.byKey(const ValueKey('home_brand_name')), findsOneWidget);
     expect(find.text('MYPORTFOLIO'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -128,9 +129,9 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Lihat Proyek'), findsOneWidget);
-    expect(find.text('Tambah Experience'), findsOneWidget);
-    expect(find.text('Tambah Project'), findsOneWidget);
+    expect(find.text('View Projects'), findsOneWidget);
+    expect(find.text('Preview Experience'), findsOneWidget);
+    expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
   });
 
@@ -147,13 +148,13 @@ void main() {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Tambah Experience'));
-      expect(find.text('Tambah Experience').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Preview Experience'));
+      expect(find.text('Preview Experience').hitTestable(), findsOneWidget);
 
       await tester.tap(find.byType(DrawerButton));
       await tester.pumpAndSettle();
       final homeTile = find.widgetWithText(ListTile, 'Home');
-      final formTile = find.widgetWithText(ListTile, 'Tambah Experience');
+      final formTile = find.widgetWithText(ListTile, 'Preview Experience');
       expect(tester.widget<ListTile>(homeTile).selected, isTrue);
       await tester.ensureVisible(formTile);
       expect(tester.getSize(formTile).height, greaterThanOrEqualTo(64));
@@ -198,7 +199,7 @@ void main() {
 
       for (var cycle = 0; cycle < 3; cycle++) {
         await openDrawer();
-        await tester.tap(drawerTile('Tambah Experience'));
+        await tester.tap(drawerTile('Preview Experience'));
         await tester.pumpAndSettle();
         final form = tester.element(find.byType(ExperienceFormPage));
         expect(navigator.canPop(), isTrue);
@@ -210,10 +211,10 @@ void main() {
 
         await openDrawer();
         expect(
-          tester.widget<ListTile>(drawerTile('Tambah Experience')).selected,
+          tester.widget<ListTile>(drawerTile('Preview Experience')).selected,
           isTrue,
         );
-        await tester.tap(drawerTile('Tambah Experience'));
+        await tester.tap(drawerTile('Preview Experience'));
         await tester.pumpAndSettle();
         expect(tester.element(find.byType(ExperienceFormPage)), same(form));
         expect(
@@ -233,7 +234,7 @@ void main() {
       }
 
       await openDrawer();
-      await tester.tap(drawerTile('Tambah Experience'));
+      await tester.tap(drawerTile('Preview Experience'));
       await tester.pumpAndSettle();
       await openDrawer();
       await tester.binding.handlePopRoute();
@@ -259,8 +260,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(const MyApp());
-      await tester.ensureVisible(find.text('Tambah Experience'));
-      await tester.tap(find.text('Tambah Experience'));
+      await tester.ensureVisible(find.text('Preview Experience'));
+      await tester.tap(find.text('Preview Experience'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ExperienceFormPage), findsOneWidget);
@@ -274,7 +275,7 @@ void main() {
 
       expect(find.byType(ExperienceFormPage), findsNothing);
       expect(find.text('Hi, I’m Vanka.'), findsOneWidget);
-      expect(find.text('Tambah Experience'), findsOneWidget);
+      expect(find.text('Preview Experience'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

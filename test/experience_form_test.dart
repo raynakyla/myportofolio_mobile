@@ -20,8 +20,8 @@ Future<void> openForm(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(const MyApp());
-  await tester.ensureVisible(find.text('Tambah Experience'));
-  await tester.tap(find.text('Tambah Experience'));
+  await tester.ensureVisible(find.text('Preview Experience'));
+  await tester.tap(find.text('Preview Experience'));
   await tester.pumpAndSettle();
 }
 
@@ -350,7 +350,7 @@ void main() {
 
       await tester.tap(find.byType(DrawerButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'Tambah Experience'));
+      await tester.tap(find.widgetWithText(ListTile, 'Preview Experience'));
       await tester.pumpAndSettle();
       expect(
         tester.widget<TextFormField>(field('title')).controller!.text,

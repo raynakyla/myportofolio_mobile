@@ -204,7 +204,7 @@ void main() {
   ) async {
     final pending = Completer<http.Response>();
     final auth = await launch(tester, api: apiFor((_) => pending.future));
-    await tapText(tester, 'Tambah Project');
+    await tapText(tester, 'Add Project');
     await credentials(tester);
     await tester.tap(loginSubmit());
     await tester.pump();
@@ -224,7 +224,7 @@ void main() {
   ) async {
     await launch(tester);
     final home = tester.element(find.byType(MyHomePage));
-    await tapText(tester, 'Tambah Project');
+    await tapText(tester, 'Add Project');
     expect(find.byType(LoginPage), findsOneWidget);
     await tapText(tester, 'Batal');
     expect(tester.element(find.byType(MyHomePage)), same(home));
@@ -236,7 +236,7 @@ void main() {
     (tester) async {
       await launch(tester);
       final home = tester.element(find.byType(MyHomePage));
-      await tapText(tester, 'Tambah Project');
+      await tapText(tester, 'Add Project');
       await submit(tester);
       expect(find.byType(ProjectFormPage), findsOneWidget);
       expect(find.byType(LoginPage, skipOffstage: false), findsNothing);
@@ -250,9 +250,9 @@ void main() {
     tester,
   ) async {
     await launch(tester, api: apiFor((_) async => http.Response('[]', 200)));
-    await tapText(tester, 'Lihat Proyek');
+    await tapText(tester, 'View Projects');
     final list = tester.element(find.byType(ProjectListPage));
-    await drawerAction(tester, 'Tambah Project');
+    await drawerAction(tester, 'Add Project');
     expect(find.byType(LoginPage), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -268,8 +268,8 @@ void main() {
     'drawer guard success replaces Experience with Project above Home',
     (tester) async {
       await launch(tester);
-      await tapText(tester, 'Tambah Experience');
-      await drawerAction(tester, 'Tambah Project');
+      await tapText(tester, 'Preview Experience');
+      await drawerAction(tester, 'Add Project');
       await submit(tester);
       expect(find.byType(ProjectFormPage), findsOneWidget);
       expect(
@@ -292,7 +292,7 @@ void main() {
     final context = tester.element(find.byType(MyHomePage));
     expect(await ensureLoggedIn(context), isTrue);
     expect(find.byType(LoginPage), findsNothing);
-    await tapText(tester, 'Tambah Project');
+    await tapText(tester, 'Add Project');
     expect(find.byType(ProjectFormPage), findsOneWidget);
   });
 
@@ -337,7 +337,7 @@ void main() {
 
   testWidgets('Experience remains public local preview', (tester) async {
     final auth = await launch(tester);
-    await tapText(tester, 'Tambah Experience');
+    await tapText(tester, 'Preview Experience');
     expect(find.byType(ExperienceFormPage), findsOneWidget);
     expect(auth.isLoggedIn, isFalse);
     expect(find.byType(LoginPage), findsNothing);
