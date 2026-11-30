@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/main.dart';
 import 'package:myportofolio_mobile/screens/experience_form_page.dart';
 import 'package:myportofolio_mobile/screens/home_page.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_action_card.dart';
+import 'package:myportofolio_mobile/widgets/portfolio_brand_panel.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
 
 void main() {
@@ -37,8 +39,72 @@ void main() {
     expect(find.text('Tambah Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
     expect(find.byType(ItemCard), findsNWidgets(4));
+    expect(find.byKey(const ValueKey('home_brand_name')), findsOneWidget);
+    expect(find.text('MYPORTFOLIO'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final width in [320.0, 390.0, 1280.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('full brand fits at width $width and text scale $scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 844);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+
+        final name = find.byKey(const ValueKey('home_brand_name'));
+        final label = find.byKey(const ValueKey('home_brand_label'));
+        final nameWidget = tester.widget<Text>(name);
+        final paragraph = tester.renderObject<RenderParagraph>(name);
+        expect(nameWidget.data, 'Rayna Kayla Rayvanka');
+        expect(nameWidget.style!.fontFamily, 'Playfair Display');
+        expect(nameWidget.style!.fontSize, width < 600 ? 26 : 30);
+        expect(
+          paragraph.textScaler.scale(nameWidget.style!.fontSize!),
+          nameWidget.style!.fontSize! * scale,
+        );
+        expect(tester.widget<Text>(label).style!.fontFamily, 'DM Sans');
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
+        final appBar = tester.getRect(find.byType(AppBar));
+        for (final text in [name, label]) {
+          final bounds = tester.getRect(text);
+          expect(appBar.contains(bounds.topLeft), isTrue);
+          expect(appBar.contains(bounds.bottomRight), isTrue);
+        }
+        if (width < 600) {
+          expect(
+            tester.getRect(label).bottom,
+            lessThan(tester.getRect(name).top),
+          );
+          final lines = paragraph
+              .getBoxesForSelection(
+                const TextSelection(baseOffset: 0, extentOffset: 20),
+              )
+              .map((box) => box.top)
+              .toSet();
+          expect(lines.length, scale == 1 ? 2 : 3);
+        }
+        expect(
+          find.descendant(
+            of: find.byType(PortfolioBrandPanel),
+            matching: find.byType(BackdropFilter),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('Login cancellation keeps the original Home', (tester) async {
     await tester.pumpWidget(const MyApp());
