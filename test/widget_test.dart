@@ -9,6 +9,8 @@ import 'package:myportofolio_mobile/widgets/portfolio_action_card.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_brand_panel.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
 
+import 'support/auth_test_support.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -35,7 +37,7 @@ void main() {
     expect(find.text('Rayna Kayla Rayvanka'), findsWidgets);
     expect(find.text('PBP F'), findsOneWidget);
     expect(find.text('View Projects'), findsOneWidget);
-    expect(find.text('Preview Experience'), findsOneWidget);
+    expect(find.text('Add Experience'), findsOneWidget);
     expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
     expect(find.text('View Experiences'), findsOneWidget);
@@ -114,8 +116,8 @@ void main() {
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('login_username')), findsOneWidget);
-    await tester.ensureVisible(find.text('Batal'));
-    await tester.tap(find.text('Batal'));
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(tester.element(find.byType(MyHomePage)), same(home));
   });
@@ -130,7 +132,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('View Projects'), findsOneWidget);
-    expect(find.text('Preview Experience'), findsOneWidget);
+    expect(find.text('Add Experience'), findsOneWidget);
     expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
   });
@@ -145,16 +147,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Preview Experience'));
-      expect(find.text('Preview Experience').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Add Experience'));
+      expect(find.text('Add Experience').hitTestable(), findsOneWidget);
 
       await tester.tap(find.byType(DrawerButton));
       await tester.pumpAndSettle();
       final homeTile = find.widgetWithText(ListTile, 'Home');
-      final formTile = find.widgetWithText(ListTile, 'Preview Experience');
+      final formTile = find.widgetWithText(ListTile, 'Add Experience');
       expect(tester.widget<ListTile>(homeTile).selected, isTrue);
       await tester.ensureVisible(formTile);
       expect(tester.getSize(formTile).height, greaterThanOrEqualTo(64));
@@ -174,7 +176,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
 
       final home = tester.element(find.byType(MyHomePage));
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -199,7 +201,7 @@ void main() {
 
       for (var cycle = 0; cycle < 3; cycle++) {
         await openDrawer();
-        await tester.tap(drawerTile('Preview Experience'));
+        await tester.tap(drawerTile('Add Experience'));
         await tester.pumpAndSettle();
         final form = tester.element(find.byType(ExperienceFormPage));
         expect(navigator.canPop(), isTrue);
@@ -211,10 +213,10 @@ void main() {
 
         await openDrawer();
         expect(
-          tester.widget<ListTile>(drawerTile('Preview Experience')).selected,
+          tester.widget<ListTile>(drawerTile('Add Experience')).selected,
           isTrue,
         );
-        await tester.tap(drawerTile('Preview Experience'));
+        await tester.tap(drawerTile('Add Experience'));
         await tester.pumpAndSettle();
         expect(tester.element(find.byType(ExperienceFormPage)), same(form));
         expect(
@@ -234,7 +236,7 @@ void main() {
       }
 
       await openDrawer();
-      await tester.tap(drawerTile('Preview Experience'));
+      await tester.tap(drawerTile('Add Experience'));
       await tester.pumpAndSettle();
       await openDrawer();
       await tester.binding.handlePopRoute();
@@ -259,14 +261,14 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const MyApp());
-      await tester.ensureVisible(find.text('Preview Experience'));
-      await tester.tap(find.text('Preview Experience'));
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
+      await tester.ensureVisible(find.text('Add Experience'));
+      await tester.tap(find.text('Add Experience'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ExperienceFormPage), findsOneWidget);
-      expect(find.text('Tambah Experience'), findsOneWidget);
-      expect(find.text('Setiap pengalaman punya cerita.'), findsOneWidget);
+      expect(find.text('Experience Studio'), findsOneWidget);
+      expect(find.text('A new chapter.'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(tester.takeException(), isNull);
 
@@ -275,7 +277,7 @@ void main() {
 
       expect(find.byType(ExperienceFormPage), findsNothing);
       expect(find.text('Hi, I’m Vanka.'), findsOneWidget);
-      expect(find.text('Preview Experience'), findsOneWidget);
+      expect(find.text('Add Experience'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

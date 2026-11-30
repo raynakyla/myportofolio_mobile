@@ -9,11 +9,7 @@ import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
 
 enum PortfolioDestination {
   home('Home', Icons.home_outlined, '/'),
-  experience(
-    'Preview Experience',
-    Icons.work_outline_rounded,
-    '/experience/add',
-  ),
+  experience('Add Experience', Icons.work_outline_rounded, '/experience/add'),
   project('Add Project', Icons.add_to_photos_outlined, '/project/add'),
   projects('View Projects', Icons.folder_outlined, '/projects'),
   experiences('View Experiences', Icons.auto_stories_outlined, '/experiences');
@@ -29,7 +25,9 @@ Future<void> openPortfolioDestination(
   BuildContext context,
   PortfolioDestination destination,
 ) async {
-  if (destination == PortfolioDestination.project) {
+  if (ModalRoute.of(context)?.isCurrent == false) return;
+  if (destination == PortfolioDestination.project ||
+      destination == PortfolioDestination.experience) {
     if (!await ensureLoggedIn(context) || !context.mounted) return;
   }
   if (ModalRoute.of(context)?.settings.name == destination.routeName) return;

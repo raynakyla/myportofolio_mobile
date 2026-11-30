@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/auth/auth_state.dart';
 import 'package:myportofolio_mobile/theme/portfolio_colors.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_background.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_glass_button.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
 import 'package:provider/provider.dart';
@@ -99,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Selamat datang kembali.',
+                          'Welcome back.',
                           style: TextStyle(
                             fontFamily: 'Playfair Display',
                             fontSize: narrow ? 32 : 38,
@@ -110,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 16),
                         const Text(
-                          'Masuk untuk melanjutkan ke Tambah Project. Anda tetap dapat menjelajahi proyek tanpa login.',
+                          'Sign in to add an experience or project. Both collections are public.',
                           style: TextStyle(
                             color: PortfolioColors.ink,
                             height: 1.6,
@@ -129,7 +130,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                              ? 'Masukkan username.'
+                              ? 'Enter your username.'
                               : null,
                         ),
                         const SizedBox(height: 22),
@@ -147,7 +148,7 @@ class _LoginPageState extends State<LoginPage> {
                             prefixIcon: Icon(Icons.lock_outline_rounded),
                           ),
                           validator: (value) => value == null || value.isEmpty
-                              ? 'Masukkan password.'
+                              ? 'Enter your password.'
                               : null,
                         ),
                         if (_submitted && auth.failure != null) ...[
@@ -155,7 +156,13 @@ class _LoginPageState extends State<LoginPage> {
                           Semantics(
                             liveRegion: true,
                             child: Text(
-                              auth.failure!.message,
+                              switch (auth.failure!.kind) {
+                                ApiFailureKind.invalidCredentials =>
+                                  'The username or password is incorrect.',
+                                ApiFailureKind.connection =>
+                                  'Check your connection and try again.',
+                                _ => 'Sign-in could not be completed. Please try again.',
+                              },
                               key: const ValueKey('login_error'),
                               style: const TextStyle(
                                 color: PortfolioColors.error,
@@ -167,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                         const SizedBox(height: 28),
                         PortfolioGlassButton(
-                          label: busy ? 'Memproses…' : 'Login',
+                          label: busy ? 'Signing in…' : 'Login',
                           icon: busy
                               ? Icons.hourglass_top_rounded
                               : Icons.login_rounded,
@@ -176,7 +183,7 @@ class _LoginPageState extends State<LoginPage> {
                         if (busy) ...[
                           const SizedBox(height: 18),
                           const LinearProgressIndicator(
-                            semanticsLabel: 'Memproses login',
+                            semanticsLabel: 'Signing in',
                             color: PortfolioColors.roseInk,
                           ),
                         ],
@@ -189,12 +196,12 @@ class _LoginPageState extends State<LoginPage> {
                               minimumSize: const Size(48, 48),
                               foregroundColor: PortfolioColors.roseInk,
                             ),
-                            child: const Text('Batal'),
+                            child: const Text('Cancel'),
                           ),
                         ),
                         const SizedBox(height: 16),
                         const Text(
-                          'Sesi hanya berlaku selama aplikasi terbuka.',
+                          'Your session lasts until the app closes.',
                           style: TextStyle(
                             color: PortfolioColors.roseInk,
                             fontSize: 12,

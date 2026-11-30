@@ -10,11 +10,13 @@ class PortfolioGlassButton extends StatefulWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.capsule = false,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
+  final bool capsule;
 
   @override
   State<PortfolioGlassButton> createState() => _PortfolioGlassButtonState();
@@ -57,7 +59,8 @@ class _PortfolioGlassButtonState extends State<PortfolioGlassButton> {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(widget.capsule ? 48 : 18);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return ListenableBuilder(
       listenable: _visualRevision,
       builder: (context, child) {
@@ -65,10 +68,14 @@ class _PortfolioGlassButtonState extends State<PortfolioGlassButton> {
         final focused = _states.value.contains(WidgetState.focused);
         final hovered = _states.value.contains(WidgetState.hovered);
         return AnimatedScale(
-          scale: pressed ? 0.985 : 1,
-          duration: const Duration(milliseconds: 120),
+          scale: pressed && !reducedMotion ? 0.985 : 1,
+          duration: reducedMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 120),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
+            duration: reducedMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
             decoration: BoxDecoration(
               borderRadius: radius,
               gradient: const LinearGradient(

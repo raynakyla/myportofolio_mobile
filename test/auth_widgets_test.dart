@@ -118,8 +118,8 @@ void main() {
     await tester.ensureVisible(loginSubmit());
     await tester.tap(loginSubmit());
     await tester.pumpAndSettle();
-    expect(find.text('Masukkan username.'), findsOneWidget);
-    expect(find.text('Masukkan password.'), findsOneWidget);
+    expect(find.text('Enter your username.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
     expect(calls, 0);
     expect(
       tester
@@ -163,7 +163,7 @@ void main() {
     await tapText(tester, 'Login');
     await submit(tester);
     expect(auth.isLoggedIn, isFalse);
-    expect(find.text('Username atau password tidak cocok.'), findsOneWidget);
+    expect(find.text('The username or password is incorrect.'), findsOneWidget);
     expect(find.textContaining('<html>'), findsNothing);
     await tester.ensureVisible(loginSubmit());
     await tester.tap(loginSubmit());
@@ -187,7 +187,7 @@ void main() {
       await credentials(tester);
       await tester.tap(loginSubmit());
       await tester.pump();
-      final button = find.widgetWithText(FilledButton, 'Memproses…');
+      final button = find.widgetWithText(FilledButton, 'Signing in…');
       expect(tester.widget<FilledButton>(button).onPressed, isNull);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       await tester.tap(button);
@@ -208,8 +208,8 @@ void main() {
     await credentials(tester);
     await tester.tap(loginSubmit());
     await tester.pump();
-    await tester.ensureVisible(find.text('Batal'));
-    await tester.tap(find.text('Batal'));
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     pending.complete(tokenResponse(token));
     await tester.pumpAndSettle();
@@ -226,7 +226,7 @@ void main() {
     final home = tester.element(find.byType(MyHomePage));
     await tapText(tester, 'Add Project');
     expect(find.byType(LoginPage), findsOneWidget);
-    await tapText(tester, 'Batal');
+    await tapText(tester, 'Cancel');
     expect(tester.element(find.byType(MyHomePage)), same(home));
     expect(find.byType(ProjectFormPage), findsNothing);
   });
@@ -267,8 +267,10 @@ void main() {
   testWidgets(
     'drawer guard success replaces Experience with Project above Home',
     (tester) async {
-      await launch(tester);
-      await tapText(tester, 'Preview Experience');
+      final auth = await launch(tester);
+      await tapText(tester, 'Add Experience');
+      await submit(tester);
+      auth.invalidateSession(auth.token!);
       await drawerAction(tester, 'Add Project');
       await submit(tester);
       expect(find.byType(ProjectFormPage), findsOneWidget);
@@ -335,13 +337,22 @@ void main() {
     },
   );
 
-  testWidgets('Experience remains public local preview', (tester) async {
-    final auth = await launch(tester);
-    await tapText(tester, 'Preview Experience');
-    expect(find.byType(ExperienceFormPage), findsOneWidget);
-    expect(auth.isLoggedIn, isFalse);
-    expect(find.byType(LoginPage), findsNothing);
-  });
+  testWidgets(
+    'guest can cancel Experience login or resume creation after signing in',
+    (tester) async {
+      final auth = await launch(tester);
+      await tapText(tester, 'Add Experience');
+      expect(find.byType(LoginPage), findsOneWidget);
+      await tapText(tester, 'Cancel');
+      expect(find.byType(MyHomePage), findsOneWidget);
+      expect(find.byType(ExperienceFormPage), findsNothing);
+      await drawerAction(tester, 'Add Experience');
+      await submit(tester);
+      expect(find.byType(ExperienceFormPage), findsOneWidget);
+      expect(auth.isLoggedIn, isTrue);
+      expect(find.byType(LoginPage), findsNothing);
+    },
+  );
 
   for (final width in [320.0, 1280.0]) {
     testWidgets('Login fits 200 percent text and keyboard at width $width', (

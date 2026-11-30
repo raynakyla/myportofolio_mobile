@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:myportofolio_mobile/models/experience_data.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/theme/portfolio_colors.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_glass_button.dart';
-import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
+import 'package:myportofolio_mobile/widgets/experience_glass.dart';
 
 class ExperienceSummaryDialog extends StatelessWidget {
   const ExperienceSummaryDialog({super.key, required this.experience});
 
-  final ExperienceDraft experience;
+  final Experience experience;
 
   String _formatUtc(DateTime value) {
     final date = value.toUtc();
@@ -23,105 +23,89 @@ class ExperienceSummaryDialog extends StatelessWidget {
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       constraints: const BoxConstraints(maxWidth: 640, maxHeight: 720),
-      backgroundColor: PortfolioColors.cream,
+      backgroundColor: const Color(0xDCF0E7F6),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: radius),
       clipBehavior: Clip.antiAlias,
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: PortfolioColors.yellow,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Text(
-              'PREVIEW LOKAL',
-              style: TextStyle(
-                color: PortfolioColors.ink,
-                fontWeight: FontWeight.w700,
-                fontSize: 10,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Semantics(
-            namesRoute: true,
-            header: true,
-            child: const Text(
-              'Ringkasan Experience',
-              style: TextStyle(
-                fontFamily: 'Playfair Display',
-                color: PortfolioColors.ink,
-                fontSize: 26,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
-          ),
-        ],
+      title: const Text(
+        'Experience saved.',
+        style: TextStyle(
+          fontFamily: 'Playfair Display',
+          color: experienceInk,
+          fontSize: 26,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       content: SizedBox(
         width: 592,
         child: SingleChildScrollView(
           key: const ValueKey('summary_scroll'),
-          child: PortfolioGlassPanel(
-            padding: const EdgeInsets.all(24),
-            borderRadius: BorderRadius.circular(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Periksa kembali isianmu. Data ini belum dikirim ke server.',
-                  style: TextStyle(color: PortfolioColors.muted, height: 1.5),
-                ),
-                const SizedBox(height: 24),
-                _SummaryField(
-                  name: 'title',
-                  label: 'Judul',
-                  value: experience.title,
-                ),
-                _SummaryField(
-                  name: 'description',
-                  label: 'Deskripsi',
-                  value: experience.description,
-                ),
-                _SummaryField(
-                  name: 'category',
-                  label: 'Kategori',
-                  value: experience.category.label,
-                ),
-                _SummaryField(
-                  name: 'thumbnail',
-                  label: 'URL thumbnail',
-                  value: experience.thumbnail ?? 'Tidak diisi',
-                ),
-                _SummaryField(
-                  name: 'started_at',
-                  label: 'Tanggal mulai',
-                  value: experience.startedAt == null
-                      ? 'Tidak diisi'
-                      : _formatUtc(experience.startedAt!),
-                ),
-                _SummaryField(
-                  name: 'is_ongoing',
-                  label: 'Masih berlangsung',
-                  value: experience.isOngoing ? 'Ya' : 'Tidak',
-                ),
-                _SummaryField(
-                  name: 'ended_at',
-                  label: 'Tanggal akhir',
-                  value: experience.endedAt == null
-                      ? 'Belum berakhir — masih berlangsung'
-                      : _formatUtc(experience.endedAt!),
-                ),
-              ],
+          child: ExperienceGlass(
+            frosted: true,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _SummaryField(
+                    name: 'title',
+                    label: 'Experience title',
+                    value: experience.title,
+                  ),
+                  _SummaryField(
+                    name: 'description',
+                    label: 'Your story',
+                    value: experience.description,
+                  ),
+                  _SummaryField(
+                    name: 'category',
+                    label: 'Category',
+                    value: experience.category.label,
+                  ),
+                  _SummaryField(
+                    name: 'thumbnail',
+                    label: 'Thumbnail URL',
+                    value: experience.thumbnail ?? 'Not provided',
+                  ),
+                  _SummaryField(
+                    name: 'started_at',
+                    label: 'Start date',
+                    value: experience.startedAt == null
+                        ? 'Not provided'
+                        : _formatUtc(experience.startedAt!),
+                  ),
+                  _SummaryField(
+                    name: 'is_ongoing',
+                    label: 'Ongoing',
+                    value: experience.isOngoing ? 'Yes' : 'No',
+                  ),
+                  _SummaryField(
+                    name: 'star_count',
+                    label: 'Stars',
+                    value: experience.starCount.toString(),
+                  ),
+                  _SummaryField(
+                    name: 'id',
+                    label: 'Reference UUID',
+                    value: experience.id!,
+                  ),
+                  _SummaryField(
+                    name: 'is_starred',
+                    label: 'Starred by you',
+                    value: experience.isStarred ? 'Yes' : 'No',
+                  ),
+                  _SummaryField(
+                    name: 'ended_at',
+                    label: 'End date',
+                    value: experience.endedAt == null
+                        ? 'Open-ended'
+                        : _formatUtc(experience.endedAt!),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -129,9 +113,13 @@ class ExperienceSummaryDialog extends StatelessWidget {
       actionsPadding: const EdgeInsets.all(16),
       actions: [
         PortfolioGlassButton(
-          label: 'Tutup',
-          icon: Icons.close_rounded,
-          onPressed: () => Navigator.of(context).pop(),
+          label: 'View experiences',
+          icon: Icons.auto_stories_outlined,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Close'),
         ),
       ],
     );

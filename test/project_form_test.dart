@@ -148,7 +148,7 @@ void main() {
     ) async {
       await launch(tester, width: width);
       final home = tester.element(find.byType(MyHomePage));
-      expect(find.text('Preview Experience'), findsOneWidget);
+      expect(find.text('Add Experience'), findsOneWidget);
       await tester.ensureVisible(find.text('Add Project'));
       await tester.tap(find.text('Add Project'));
       await tester.pumpAndSettle();
@@ -186,7 +186,7 @@ void main() {
           isFalse,
         );
 
-        await selectDrawer(tester, 'Preview Experience');
+        await selectDrawer(tester, 'Add Experience');
         expect(find.byType(ExperienceFormPage), findsOneWidget);
         expect(find.byType(ProjectFormPage, skipOffstage: false), findsNothing);
         await selectDrawer(tester, 'Add Project');
@@ -392,8 +392,8 @@ void main() {
       auth.invalidateSession(auth.token!);
       await save(tester);
       expect(find.byType(LoginPage), findsOneWidget);
-      await tester.ensureVisible(find.text('Batal'));
-      await tester.tap(find.text('Batal'));
+      await tester.ensureVisible(find.text('Cancel'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(posts, 0);
       expectRetained(tester);

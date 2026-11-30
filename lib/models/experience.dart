@@ -25,6 +25,16 @@ class Experience {
   @JsonKey(includeToJson: false)
   final String? id;
 
+  Experience.fromDraft(ExperienceDraft draft)
+    : this(
+        title: draft.title,
+        description: draft.description,
+        category: draft.category,
+        thumbnail: draft.thumbnail,
+        startedAt: draft.startedAt,
+        endedAt: draft.endedAt,
+      );
+
   final String title;
   final String description;
 
