@@ -90,6 +90,7 @@ pada lokasi proyek di komputer saya.
 
    ```bat
    flutter pub get
+   dart run build_runner build
    flutter devices
    ```
 
@@ -187,14 +188,13 @@ nama pemberi star `''`, flag `false`, jumlah star `0`, serta `id` nullable.
 Field wajib dan kategori yang tidak valid tetap ditolak saat parsing. Pemetaan
 ini mengikuti [dokumentasi JsonKey](https://pub.dev/documentation/json_annotation/latest/json_annotation/JsonKey-class.html).
 
-File hasil generate `lib/models/project.g.dart` **ikut di-commit** dan tidak
-diabaikan oleh Git. Setelah clone, `flutter pub get` cukup untuk menyiapkan
-dependensi sebelum menjalankan aplikasi. Setelah mengubah model atau anotasi,
-generate ulang lalu commit source dan hasil generate bersama:
+File `*.g.dart` diabaikan oleh Git dan dikecualikan dari analisis statis.
+Jalankan generator setelah `flutter pub get` pada checkout baru dan ulangi
+setelah mengubah model atau anotasi. Commit hanya source dan tes:
 
 ```powershell
 dart run build_runner build
-dart format lib/config/api_config.dart lib/models/project.dart lib/models/project.g.dart test/project_model_test.dart
+dart format lib test
 flutter analyze --no-pub
 flutter test --no-pub
 ```
@@ -332,16 +332,15 @@ periksa daftar sebelum mencoba menyimpan lagi.
 
 Workflow **CI** berjalan pada push ke `main` dan pull request. Job `build`
 menggunakan Flutter 3.47.9 dan dependensi dari lockfile. Job ini menjalankan
-`build_runner`, memeriksa bahwa `lib/models/project.g.dart` sama dengan versi
-Git, lalu memeriksa format, analyzer, dan seluruh tes. Coverage dilaporkan
+`build_runner` pada checkout CI, lalu memeriksa format, analyzer, dan seluruh tes. Coverage dilaporkan
 setelah mengecualikan file `*.g.dart`, dengan ambang minimum 0%.
 
 Reusable workflow Very Good Open Source `flutter_package.yml@v2` menerima
 `setup`, `coverage_excludes`, `min_coverage`, dan `timeout_minutes` dari
 tutorial. Contoh tersebut memakai `very_good test`. Job eksplisit di repo ini
-menjalankan perintah Flutter secara langsung, memakai lockfile, dan
-memeriksa kesesuaian hasil generate yang dilacak Git. `build_runner` versi
-repo sudah tidak memerlukan `--delete-conflicting-outputs`.
+menjalankan perintah Flutter secara langsung dan memakai lockfile.
+`build_runner` 2.17.1 menerima flag lama `--delete-conflicting-outputs`,
+menampilkan peringatan, dan menjalankan generate tanpa efek dari flag tersebut.
 [Sumber reusable workflow](https://github.com/VeryGoodOpenSource/very_good_workflows/blob/v2/.github/workflows/flutter_package.yml).
 
 Untuk mengulang pemeriksaan inti dari root proyek dengan Flutter 3.47.9:
@@ -349,14 +348,12 @@ Untuk mengulang pemeriksaan inti dari root proyek dengan Flutter 3.47.9:
 ```powershell
 flutter pub get --enforce-lockfile
 dart run build_runner build
-git diff --exit-code HEAD -- lib/models/project.g.dart
 dart format --output=none --set-exit-if-changed .
 flutter analyze --no-pub
 flutter test --no-pub --coverage
 ```
 
-Jika `project.g.dart` berbeda setelah generate karena model diubah, commit
-model dan file hasil generate bersama. Jika `actionlint` tersedia, jalankan
+Jika `actionlint` tersedia, jalankan
 `actionlint .github/workflows/main.yaml` untuk memeriksa workflow lokal.
 
 Setelah job `build` sukses, `build_apk` menyiapkan JDK 17, Android SDK 36,
@@ -396,7 +393,7 @@ pengunggahan artifact baru dapat dikonfirmasi pada run GitHub Actions pertama.
 | `lib/widgets/project_card.dart` dan `project_thumbnail.dart` | Kartu kaca, kategori/status pilihan, thumbnail dan fallback. |
 | `lib/models/experience_data.dart` | `ExperienceDraft` dan `ExperienceCategory` untuk snapshot lokal serta kategori pengalaman. |
 | `lib/models/project_data.dart` | `ProjectDraft` dan `ProjectCategory` untuk snapshot lokal serta kategori proyek. |
-| `lib/models/project.dart` dan `project.g.dart` | Model JSON API Project; source anotasi dan hasil generator yang ikut Git. |
+| `lib/models/project.dart` | Model JSON API Project dan anotasi untuk generator serializer. |
 | `lib/config/api_config.dart` | Origin backend dari `API_BASE_URL` serta URI endpoint Project. |
 | `lib/widgets/portfolio_action_card.dart` | `ItemCard` dan metadata `ItemHomepage`, termasuk callback navigasi atau SnackBar. |
 | `lib/widgets/portfolio_drawer.dart` | Drawer bersama, daftar tujuan, dan helper navigasi tanpa duplikasi Home/form. |
@@ -419,8 +416,7 @@ Di bawah `lib/`, `screens/` mengelompokkan halaman, `widgets/` menyimpan
 komponen antarmuka bersama, `models/` menyimpan data tanpa dependensi widget
 Flutter, dan `theme/` menyimpan palet. `test/` berisi widget test. Font TTF dan
 `OFL.txt` berada di `assets/fonts/dm_sans/` serta
-`assets/fonts/playfair_display/`. Tabel ini mencantumkan `project.g.dart` karena
-hasil generator tersebut ikut di-commit; artefak build tidak dicantumkan.
+`assets/fonts/playfair_display/`.
 
 Pada Tutorial 9 tahap 5, `menu.dart` dipindah menjadi `screens/home_page.dart`,
 dan `portfolio_style.dart` dipisah menjadi palet warna serta widget panel glass.
