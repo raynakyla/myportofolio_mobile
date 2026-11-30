@@ -1,4 +1,7 @@
+import 'package:json_annotation/json_annotation.dart';
+
 // Matches C:/myportofolio/main/models.py (Experience).
+@JsonEnum(valueField: 'value')
 enum ExperienceCategory {
   career('career', 'Career'),
   organizations('organizations', 'Organizations'),
