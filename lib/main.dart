@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/auth/auth_state.dart';
 import 'package:myportofolio_mobile/screens/experience_form_page.dart';
+import 'package:myportofolio_mobile/screens/experience_list_page.dart';
 import 'package:myportofolio_mobile/screens/home_page.dart';
 import 'package:myportofolio_mobile/screens/project_form_page.dart';
 import 'package:myportofolio_mobile/screens/project_list_page.dart';
@@ -140,6 +141,8 @@ class _PortfolioApp extends StatelessWidget {
       ),
       home: const MyHomePage(title: 'MyPortfolio'),
       routes: {
+        PortfolioDestination.experiences.routeName: (context) =>
+            ExperienceListPage(apiClient: context.read<ApiClient>()),
         PortfolioDestination.projects.routeName: (_) =>
             ProjectListPage(apiClient: context.read<ApiClient>()),
         PortfolioDestination.experience.routeName: (_) =>

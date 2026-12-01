@@ -67,8 +67,8 @@ Future<AuthState> openProject(
   Future<http.Response> Function(http.Request)? handleProject,
 }) async {
   final auth = await launch(tester, width: width, handleProject: handleProject);
-  await tester.ensureVisible(find.text('Tambah Project'));
-  await tester.tap(find.text('Tambah Project'));
+  await tester.ensureVisible(find.text('Add Project'));
+  await tester.tap(find.text('Add Project'));
   await tester.pumpAndSettle();
   return auth;
 }
@@ -148,9 +148,9 @@ void main() {
     ) async {
       await launch(tester, width: width);
       final home = tester.element(find.byType(MyHomePage));
-      expect(find.text('Tambah Experience'), findsOneWidget);
-      await tester.ensureVisible(find.text('Tambah Project'));
-      await tester.tap(find.text('Tambah Project'));
+      expect(find.text('Add Experience'), findsOneWidget);
+      await tester.ensureVisible(find.text('Add Project'));
+      await tester.tap(find.text('Add Project'));
       await tester.pumpAndSettle();
       expect(find.byType(ProjectFormPage), findsOneWidget);
       expect(find.byType(Form), findsOneWidget);
@@ -172,10 +172,10 @@ void main() {
       await launch(tester, width: width);
       final home = tester.element(find.byType(MyHomePage));
       for (var cycle = 0; cycle < 2; cycle++) {
-        await selectDrawer(tester, 'Tambah Project');
+        await selectDrawer(tester, 'Add Project');
         final project = tester.element(find.byType(ProjectFormPage));
         await enter(tester, 'title', 'Judul tetap ada');
-        await selectDrawer(tester, 'Tambah Project');
+        await selectDrawer(tester, 'Add Project');
         expect(tester.element(find.byType(ProjectFormPage)), same(project));
         expect(
           tester.widget<TextFormField>(field('title')).controller!.text,
@@ -186,10 +186,10 @@ void main() {
           isFalse,
         );
 
-        await selectDrawer(tester, 'Tambah Experience');
+        await selectDrawer(tester, 'Add Experience');
         expect(find.byType(ExperienceFormPage), findsOneWidget);
         expect(find.byType(ProjectFormPage, skipOffstage: false), findsNothing);
-        await selectDrawer(tester, 'Tambah Project');
+        await selectDrawer(tester, 'Add Project');
         expect(
           find.byType(ProjectFormPage, skipOffstage: false),
           findsOneWidget,
@@ -207,7 +207,7 @@ void main() {
           isFalse,
         );
       }
-      await selectDrawer(tester, 'Tambah Project');
+      await selectDrawer(tester, 'Add Project');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(tester.element(find.byType(MyHomePage)), same(home));
@@ -353,14 +353,14 @@ void main() {
         );
       },
     );
-    await tester.ensureVisible(find.text('Lihat Proyek'));
-    await tester.tap(find.text('Lihat Proyek'));
+    await tester.ensureVisible(find.text('View Projects'));
+    await tester.tap(find.text('View Projects'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada proyek'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tambah Project'));
-    await tester.tap(find.text('Tambah Project'));
+    await tester.ensureVisible(find.text('Add Project'));
+    await tester.tap(find.text('Add Project'));
     await tester.pumpAndSettle();
     await fillRequired(tester);
     await save(tester);
@@ -392,8 +392,8 @@ void main() {
       auth.invalidateSession(auth.token!);
       await save(tester);
       expect(find.byType(LoginPage), findsOneWidget);
-      await tester.ensureVisible(find.text('Batal'));
-      await tester.tap(find.text('Batal'));
+      await tester.ensureVisible(find.text('Cancel'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(posts, 0);
       expectRetained(tester);

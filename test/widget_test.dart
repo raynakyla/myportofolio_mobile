@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/main.dart';
 import 'package:myportofolio_mobile/screens/experience_form_page.dart';
 import 'package:myportofolio_mobile/screens/home_page.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_action_card.dart';
+import 'package:myportofolio_mobile/widgets/portfolio_brand_panel.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
+
+import 'support/auth_test_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,13 +36,78 @@ void main() {
     expect(find.text('2506657283'), findsOneWidget);
     expect(find.text('Rayna Kayla Rayvanka'), findsWidgets);
     expect(find.text('PBP F'), findsOneWidget);
-    expect(find.text('Lihat Proyek'), findsOneWidget);
-    expect(find.text('Tambah Experience'), findsOneWidget);
-    expect(find.text('Tambah Project'), findsOneWidget);
+    expect(find.text('View Projects'), findsOneWidget);
+    expect(find.text('Add Experience'), findsOneWidget);
+    expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
-    expect(find.byType(ItemCard), findsNWidgets(4));
+    expect(find.text('View Experiences'), findsOneWidget);
+    expect(find.byType(ItemCard), findsNWidgets(5));
+    expect(find.byKey(const ValueKey('home_brand_name')), findsOneWidget);
+    expect(find.text('MYPORTFOLIO'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final width in [320.0, 390.0, 1280.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('full brand fits at width $width and text scale $scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 844);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+
+        final name = find.byKey(const ValueKey('home_brand_name'));
+        final label = find.byKey(const ValueKey('home_brand_label'));
+        final nameWidget = tester.widget<Text>(name);
+        final paragraph = tester.renderObject<RenderParagraph>(name);
+        expect(nameWidget.data, 'Rayna Kayla Rayvanka');
+        expect(nameWidget.style!.fontFamily, 'Playfair Display');
+        expect(nameWidget.style!.fontSize, width < 600 ? 26 : 30);
+        expect(
+          paragraph.textScaler.scale(nameWidget.style!.fontSize!),
+          nameWidget.style!.fontSize! * scale,
+        );
+        expect(tester.widget<Text>(label).style!.fontFamily, 'DM Sans');
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
+        final appBar = tester.getRect(find.byType(AppBar));
+        for (final text in [name, label]) {
+          final bounds = tester.getRect(text);
+          expect(appBar.contains(bounds.topLeft), isTrue);
+          expect(appBar.contains(bounds.bottomRight), isTrue);
+        }
+        if (width < 600) {
+          expect(
+            tester.getRect(label).bottom,
+            lessThan(tester.getRect(name).top),
+          );
+          final lines = paragraph
+              .getBoxesForSelection(
+                const TextSelection(baseOffset: 0, extentOffset: 20),
+              )
+              .map((box) => box.top)
+              .toSet();
+          expect(lines.length, scale == 1 ? 2 : 3);
+        }
+        expect(
+          find.descendant(
+            of: find.byType(PortfolioBrandPanel),
+            matching: find.byType(BackdropFilter),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('Login cancellation keeps the original Home', (tester) async {
     await tester.pumpWidget(const MyApp());
@@ -47,8 +116,8 @@ void main() {
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('login_username')), findsOneWidget);
-    await tester.ensureVisible(find.text('Batal'));
-    await tester.tap(find.text('Batal'));
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(tester.element(find.byType(MyHomePage)), same(home));
   });
@@ -62,9 +131,9 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Lihat Proyek'), findsOneWidget);
-    expect(find.text('Tambah Experience'), findsOneWidget);
-    expect(find.text('Tambah Project'), findsOneWidget);
+    expect(find.text('View Projects'), findsOneWidget);
+    expect(find.text('Add Experience'), findsOneWidget);
+    expect(find.text('Add Project'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
   });
 
@@ -78,16 +147,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Tambah Experience'));
-      expect(find.text('Tambah Experience').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Add Experience'));
+      expect(find.text('Add Experience').hitTestable(), findsOneWidget);
 
       await tester.tap(find.byType(DrawerButton));
       await tester.pumpAndSettle();
       final homeTile = find.widgetWithText(ListTile, 'Home');
-      final formTile = find.widgetWithText(ListTile, 'Tambah Experience');
+      final formTile = find.widgetWithText(ListTile, 'Add Experience');
       expect(tester.widget<ListTile>(homeTile).selected, isTrue);
       await tester.ensureVisible(formTile);
       expect(tester.getSize(formTile).height, greaterThanOrEqualTo(64));
@@ -107,7 +176,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
 
       final home = tester.element(find.byType(MyHomePage));
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -132,7 +201,7 @@ void main() {
 
       for (var cycle = 0; cycle < 3; cycle++) {
         await openDrawer();
-        await tester.tap(drawerTile('Tambah Experience'));
+        await tester.tap(drawerTile('Add Experience'));
         await tester.pumpAndSettle();
         final form = tester.element(find.byType(ExperienceFormPage));
         expect(navigator.canPop(), isTrue);
@@ -144,10 +213,10 @@ void main() {
 
         await openDrawer();
         expect(
-          tester.widget<ListTile>(drawerTile('Tambah Experience')).selected,
+          tester.widget<ListTile>(drawerTile('Add Experience')).selected,
           isTrue,
         );
-        await tester.tap(drawerTile('Tambah Experience'));
+        await tester.tap(drawerTile('Add Experience'));
         await tester.pumpAndSettle();
         expect(tester.element(find.byType(ExperienceFormPage)), same(form));
         expect(
@@ -167,7 +236,7 @@ void main() {
       }
 
       await openDrawer();
-      await tester.tap(drawerTile('Tambah Experience'));
+      await tester.tap(drawerTile('Add Experience'));
       await tester.pumpAndSettle();
       await openDrawer();
       await tester.binding.handlePopRoute();
@@ -192,14 +261,14 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const MyApp());
-      await tester.ensureVisible(find.text('Tambah Experience'));
-      await tester.tap(find.text('Tambah Experience'));
+      await tester.pumpWidget(MyApp(authState: await signedInTestAuth()));
+      await tester.ensureVisible(find.text('Add Experience'));
+      await tester.tap(find.text('Add Experience'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ExperienceFormPage), findsOneWidget);
-      expect(find.text('Tambah Experience'), findsOneWidget);
-      expect(find.text('Setiap pengalaman punya cerita.'), findsOneWidget);
+      expect(find.text('Experience Studio'), findsOneWidget);
+      expect(find.text('A new chapter.'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(tester.takeException(), isNull);
 
@@ -208,7 +277,7 @@ void main() {
 
       expect(find.byType(ExperienceFormPage), findsNothing);
       expect(find.text('Hi, I’m Vanka.'), findsOneWidget);
-      expect(find.text('Tambah Experience'), findsOneWidget);
+      expect(find.text('Add Experience'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

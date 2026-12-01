@@ -196,8 +196,8 @@ void main() {
     final client = makeClient((_) async => projectsResponse([]));
     await tester.pumpWidget(MyApp(apiClient: client));
     final originalHome = tester.element(find.byType(MyHomePage));
-    await tester.ensureVisible(find.text('Lihat Proyek'));
-    await tester.tap(find.text('Lihat Proyek'));
+    await tester.ensureVisible(find.text('View Projects'));
+    await tester.tap(find.text('View Projects'));
     await tester.pumpAndSettle();
     expect(find.byType(ProjectListPage), findsOneWidget);
     await tester.pageBack();
@@ -205,7 +205,7 @@ void main() {
     expect(tester.element(find.byType(MyHomePage)), same(originalHome));
     await tester.tap(find.byType(DrawerButton));
     await tester.pumpAndSettle();
-    final destination = find.widgetWithText(ListTile, 'Lihat Proyek');
+    final destination = find.widgetWithText(ListTile, 'View Projects');
     await tester.ensureVisible(destination);
     await tester.pumpAndSettle();
     await tester.tap(destination);

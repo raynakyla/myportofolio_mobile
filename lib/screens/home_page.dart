@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/theme/portfolio_colors.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_action_card.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_background.dart';
+import 'package:myportofolio_mobile/widgets/portfolio_brand_panel.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_drawer.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
 
@@ -16,25 +19,30 @@ class MyHomePage extends StatelessWidget {
 
   static const items = [
     ItemHomepage(
-      'Lihat Proyek',
+      PortfolioDestination.projects,
       Icons.folder_rounded,
       Color(0xFFF3D9EA),
       Color(0xFF884366),
     ),
     ItemHomepage(
-      'Tambah Experience',
+      PortfolioDestination.experiences,
+      Icons.auto_stories_outlined,
+      Color(0xFFCEDDF4),
+      Color(0xFF4C527F),
+    ),
+    ItemHomepage(
+      PortfolioDestination.experience,
       Icons.add_circle_rounded,
       PortfolioColors.pink,
       PortfolioColors.roseInk,
     ),
     ItemHomepage(
-      'Tambah Project',
+      PortfolioDestination.project,
       Icons.add_to_photos_outlined,
       PortfolioColors.yellow,
       Color(0xFF765621),
     ),
-    ItemHomepage(
-      'Logout',
+    ItemHomepage.session(
       Icons.logout_rounded,
       PortfolioColors.lavender,
       Color(0xFF605185),
@@ -45,7 +53,12 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isNarrow = MediaQuery.sizeOf(context).width < _compactWidth;
     final horizontalPadding = isNarrow ? 16.0 : 28.0;
-    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final brandSpacing = isNarrow ? 12.0 : horizontalPadding;
+    final leadingWidth = isNarrow ? 48.0 : 56.0;
+    final brandWidth = math.min(
+      _maxContentWidth,
+      MediaQuery.sizeOf(context).width - leadingWidth - brandSpacing * 2,
+    );
 
     return Scaffold(
       drawer: const PortfolioDrawer(
@@ -53,62 +66,23 @@ class MyHomePage extends StatelessWidget {
       ),
       appBar: AppBar(
         leading: const DrawerButton(color: PortfolioColors.mauve),
-        toolbarHeight: isNarrow ? (textScale > 1.5 ? 116 : 80) : 88,
-        titleSpacing: horizontalPadding,
+        leadingWidth: leadingWidth,
+        toolbarHeight: PortfolioBrandPanel.toolbarHeight(
+          context,
+          label: title.toUpperCase(),
+          availableWidth: brandWidth,
+        ),
+        titleSpacing: brandSpacing,
         backgroundColor: PortfolioColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-            child: Container(
-              constraints: BoxConstraints(minHeight: isNarrow ? 52 : 58),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.78)),
-                gradient: LinearGradient(
-                  colors: [
-                    PortfolioColors.pink.withValues(alpha: 0.70),
-                    const Color(0xFFFDF1F7).withValues(alpha: 0.82),
-                  ],
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x26824E66),
-                    blurRadius: 28,
-                    offset: Offset(0, 9),
-                  ),
-                ],
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  const Text(
-                    'Rayna.',
-                    style: TextStyle(
-                      fontFamily: 'Playfair Display',
-                      color: PortfolioColors.mauve,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      fontStyle: FontStyle.italic,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  Text(
-                    title.toUpperCase(),
-                    style: const TextStyle(
-                      color: PortfolioColors.mauve,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
-              ),
+        // Keep the user's text scale; AppBar normally caps title scaling.
+        title: MediaQuery(
+          data: MediaQuery.of(context),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: PortfolioBrandPanel(label: title.toUpperCase()),
             ),
           ),
         ),

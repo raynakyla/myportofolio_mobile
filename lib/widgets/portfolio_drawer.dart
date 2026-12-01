@@ -9,13 +9,10 @@ import 'package:myportofolio_mobile/widgets/portfolio_glass_panel.dart';
 
 enum PortfolioDestination {
   home('Home', Icons.home_outlined, '/'),
-  experience(
-    'Tambah Experience',
-    Icons.work_outline_rounded,
-    '/experience/add',
-  ),
-  project('Tambah Project', Icons.add_to_photos_outlined, '/project/add'),
-  projects('Lihat Proyek', Icons.folder_outlined, '/projects');
+  experience('Add Experience', Icons.work_outline_rounded, '/experience/add'),
+  project('Add Project', Icons.add_to_photos_outlined, '/project/add'),
+  projects('View Projects', Icons.folder_outlined, '/projects'),
+  experiences('View Experiences', Icons.auto_stories_outlined, '/experiences');
 
   const PortfolioDestination(this.label, this.icon, this.routeName);
 
@@ -28,7 +25,9 @@ Future<void> openPortfolioDestination(
   BuildContext context,
   PortfolioDestination destination,
 ) async {
-  if (destination == PortfolioDestination.project) {
+  if (ModalRoute.of(context)?.isCurrent == false) return;
+  if (destination == PortfolioDestination.project ||
+      destination == PortfolioDestination.experience) {
     if (!await ensureLoggedIn(context) || !context.mounted) return;
   }
   if (ModalRoute.of(context)?.settings.name == destination.routeName) return;
@@ -36,7 +35,7 @@ Future<void> openPortfolioDestination(
   if (destination == PortfolioDestination.home) {
     navigator.popUntil((route) => route.isFirst);
   } else {
-    // Keep the original Home beneath one form, including when switching forms.
+    // Keep the original Home beneath a single top-level destination.
     navigator.pushNamedAndRemoveUntil(
       destination.routeName,
       (route) => route.isFirst,
@@ -45,9 +44,14 @@ Future<void> openPortfolioDestination(
 }
 
 class PortfolioDrawer extends StatelessWidget {
-  const PortfolioDrawer({super.key, required this.currentDestination});
+  const PortfolioDrawer({
+    super.key,
+    required this.currentDestination,
+    this.onReselect,
+  });
 
   final PortfolioDestination currentDestination;
+  final VoidCallback? onReselect;
 
   void _select(BuildContext context, PortfolioDestination destination) {
     // Close the drawer via Scaffold so this never pops the page underneath it.
@@ -56,6 +60,8 @@ class PortfolioDrawer extends StatelessWidget {
     scaffold.closeDrawer();
     if (destination != currentDestination) {
       openPortfolioDestination(pageContext, destination);
+    } else {
+      onReselect?.call();
     }
   }
 
@@ -88,7 +94,7 @@ class PortfolioDrawer extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Tutup navigasi',
+                  tooltip: 'Close navigation',
                   constraints: const BoxConstraints(
                     minWidth: 48,
                     minHeight: 48,
@@ -127,7 +133,7 @@ class PortfolioDrawer extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(left: 12, bottom: 12),
               child: Text(
-                'JELAJAHI',
+                'EXPLORE',
                 style: TextStyle(
                   color: PortfolioColors.muted,
                   fontSize: 11,
